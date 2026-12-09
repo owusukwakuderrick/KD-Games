@@ -771,11 +771,38 @@ function saveGames(games) {
 }
 
 // DISPLAY GAMES
-function renderGames() {
-    const games = getGames();
+async function renderGames() {
+    const { data, error } = await supabase
+        .from("games")
+        .select("*")
+        .order("created_at", { ascending: false });
 
-    document.getElementById("total-games").textContent =
-        games.length;
+    if (error) {
+        console.error("Error loading games:", error);
+        alert("Could not load games: " + error.message);
+        return;
+    }
+
+    const games = data.map(game => ({
+        id: game.legacy_id || String(game.id),
+        name: game.title,
+        platform: game.platform,
+        category: game.category,
+        description: game.description,
+        developer: game.developer,
+        releaseDate: game.release_date,
+        size: game.game_size,
+        type: game.game_type,
+        price: game.price,
+        image: game.image_url,
+        download: game.download_url,
+        specs: game.specs,
+        video: game.video_url
+    }));
+
+    saveGames(games);
+
+    document.getElementById("total-games").textContent = games.length;
 
     document.getElementById("pc-games").textContent =
         games.filter(g => g.platform === "pc").length;
@@ -795,8 +822,7 @@ function renderGames() {
         nameCell.textContent = game.name;
 
         const platformCell = document.createElement("td");
-        platformCell.textContent =
-            (game.platform || "").toUpperCase();
+        platformCell.textContent = game.platform.toUpperCase();
 
         const actionsCell = document.createElement("td");
 
@@ -815,6 +841,7 @@ function renderGames() {
 
         gamesList.appendChild(row);
     });
+
     renderReviews();
 }
 
