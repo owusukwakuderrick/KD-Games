@@ -1,0 +1,721 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Games Library - KD Games</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .library-filters {
+            padding: 20px 7%;
+            text-align: center;
+        }
+
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .filter-buttons button {
+            background: #151522;
+            color: white;
+            border: 1px solid #302344;
+            padding: 12px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .filter-buttons button.active,
+        .filter-buttons button:hover {
+            background: #9333ea;
+            border-color: #c084fc;
+        }
+
+        .library-info {
+            text-align: center;
+            color: #aaa;
+            margin: 20px 0;
+        }
+
+        .dynamic-image {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .game-category {
+            display: inline-block;
+            color: #c084fc;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .empty-library {
+            text-align: center;
+            padding: 60px 15px;
+            color: #aaa;
+            grid-column: 1 / -1;
+        }
+
+        .empty-library h3 {
+            color: white;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+
+    <div class="logo">KD <span>GAMES</span></div>
+
+    <nav class="navbar">
+    <a href="index.html">Home</a>
+    <a href="games.html">Games</a>
+    <a href="wishlist.html">❤️ My Wishlist</a>
+    <a href="compare.html">⚖️ Compare Games</a>
+    <a href="index.html#categories">Categories</a>
+    <a href="index.html#about">About</a>
+</nav>
+    <button class="menu-btn" id="menu-btn">☰</button>
+
+</header>
+
+<section class="search-section">
+
+    <h2>Explore Our Game Library</h2>
+
+    <p class="section-description">
+        Discover PC and Android games on KD Games.
+    </p>
+
+    <div class="search-box">
+
+        <input
+            type="text"
+            id="library-search"
+            placeholder="Search for games..."
+        >
+
+        <button id="library-search-btn">
+            Search
+        </button>
+
+    </div>
+
+</section>
+
+<!-- PLATFORM FILTER -->
+
+<section class="library-filters">
+
+    <h2>Choose Your Platform</h2>
+
+    <div class="filter-buttons" id="platform-filters">
+
+        <button class="active" data-platform="all">
+            🎮 All Games
+        </button>
+
+        <button data-platform="pc">
+            💻 PC Games
+        </button>
+
+        <button data-platform="android">
+            📱 Android Games
+        </button>
+
+    </div>
+
+</section>
+
+<!-- CATEGORY FILTER -->
+
+<section class="library-filters">
+
+    <h2>Game Categories</h2>
+
+    
+<div class="filter-buttons" id="category-filters">
+
+    <button class="active" data-category="all">
+        All Categories
+    </button>
+
+</div>
+
+
+</section>
+
+<!-- GAME LIBRARY -->
+
+<section class="featured-games">
+
+    <h2>Available Games</h2>
+
+    <p class="library-info" id="game-count">
+        Loading games...
+    </p>
+    <!-- GAME SORTING -->
+<div class="sorting-container">
+
+    <label for="game-sort">Sort games:</label>
+
+    <select id="game-sort">
+        <option value="recent">Recently Added</option>
+        <option value="name">Name (A-Z)</option>
+        <option value="rating">Highest Rated</option>
+        <option value="downloads">Most Downloaded</option>
+    </select>
+
+</div>
+
+    <div class="games-container" id="library-games">
+
+    </div>
+
+</section>
+
+<footer class="footer">
+
+    <h2>KD GAMES</h2>
+
+    <p>Discover. Explore. Play.</p>
+
+    <p>© 2026 KD Games. All Rights Reserved.</p>
+
+</footer>
+
+<script type="module">
+
+import { supabase } from "./supabase.js";
+window.supabase = supabase;
+
+// STORAGE KEY
+const STORAGE_KEY = "kdGamesLibrary";
+
+// ELEMENTS
+const gamesContainer =
+    document.getElementById("library-games");
+
+const searchInput =
+    document.getElementById("library-search");
+
+const searchButton =
+    document.getElementById("library-search-btn");
+
+const gameCount =
+    document.getElementById("game-count");
+
+const gameSort =
+    document.getElementById("game-sort");
+
+const platformButtons =
+    document.querySelectorAll("#platform-filters button");
+
+const categoryFilters =
+    document.getElementById("category-filters");
+
+// FILTER SETTINGS
+let selectedPlatform = "all";
+let selectedCategory = "all";
+// LOAD DYNAMIC CATEGORY BUTTONS
+function loadCategoryButtons() {
+
+    const categories = JSON.parse(
+        localStorage.getItem("kdGamesCategories") || "[]"
+    );
+
+    categoryFilters.innerHTML = "";
+
+    // ALL CATEGORIES BUTTON
+    const allButton = document.createElement("button");
+
+    allButton.textContent = "All Categories";
+    allButton.dataset.category = "all";
+    allButton.classList.add("active");
+
+    categoryFilters.appendChild(allButton);
+
+    // CREATE BUTTONS FOR SAVED CATEGORIES
+    categories.forEach(category => {
+
+        const button = document.createElement("button");
+
+        button.textContent = category;
+        button.dataset.category = category;
+
+        categoryFilters.appendChild(button);
+
+    });
+
+}
+
+
+// GET GAMES FROM SUPABASE
+async function getGames() {
+
+    const { data, error } = await supabase
+        .from("games")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Unable to load games:", error);
+        gameCount.textContent = "Unable to load games.";
+        return [];
+    }
+
+    return data.map(game => ({
+        id: game.legacy_id || String(game.id),
+        name: game.title,
+        platform: game.platform,
+        category: game.category || "",
+        description: game.description || "",
+        developer: game.developer || "",
+        releaseDate: game.release_date || "",
+        size: game.game_size || "",
+        type: game.game_type || "free",
+        price: Number(game.price) || 0,
+        image: game.image_url || "",
+        download: game.download_url || "",
+        specs: game.specs || "",
+        video: game.video_url || ""
+    }));
+}
+
+
+// CREATE GAME CARD
+function createGameCard(game) {
+
+    const card = document.createElement("div");
+    card.className = "game-card";
+
+    // GAME IMAGE
+    const imageArea = document.createElement("div");
+    imageArea.className = "game-image";
+
+    function showFallbackImage() {
+        imageArea.replaceChildren();
+        imageArea.textContent = "🎮";
+    }
+
+    function showGameImage(imageURL) {
+
+        const image = document.createElement("img");
+
+        image.src = imageURL.replace(/%253A/gi, "%3A");
+        image.alt = game.name || "Game image";
+        image.className = "dynamic-image";
+
+        image.onerror = showFallbackImage;
+
+        imageArea.replaceChildren(image);
+    }
+
+    
+// LOAD GAME IMAGE
+if (game.image) {
+
+    // Load image from Supabase
+    showGameImage(game.image);
+
+} else if (game.imageFileId) {
+
+    // Use IndexedDB as backup
+    const request = indexedDB.open("kdGamesFiles", 1);
+
+    request.onsuccess = function() {
+
+        const db = request.result;
+
+        if (!db.objectStoreNames.contains("files")) {
+            showFallbackImage();
+            db.close();
+            return;
+        }
+
+        const transaction = db.transaction("files", "readonly");
+        const store = transaction.objectStore("files");
+        const getRequest = store.get(game.imageFileId);
+
+        getRequest.onsuccess = function() {
+
+            if (getRequest.result && getRequest.result.blob) {
+
+                const imageURL = URL.createObjectURL(
+                    getRequest.result.blob
+                );
+
+                showGameImage(imageURL);
+
+            } else {
+                showFallbackImage();
+            }
+
+            db.close();
+        };
+
+        getRequest.onerror = function() {
+            showFallbackImage();
+            db.close();
+        };
+    };
+
+    request.onerror = showFallbackImage;
+
+} else {
+
+    showFallbackImage();
+
+}
+
+    // GAME INFORMATION
+    const info = document.createElement("div");
+    info.className = "game-info";
+
+    const title = document.createElement("h3");
+    title.textContent = game.name;
+
+    const platform = document.createElement("p");
+    platform.textContent =
+        (game.platform || "").toUpperCase() + " Game";
+
+    const category = document.createElement("span");
+    category.className = "game-category";
+    category.textContent = game.category || "";
+
+    const details = document.createElement("a");
+
+    details.href =
+        "game-details.html?id=" + encodeURIComponent(game.id);
+
+    details.textContent = "View Details";
+
+// WISHLIST BUTTON
+const wishlistButton = document.createElement("button");
+
+wishlistButton.className = "wishlist-btn";
+wishlistButton.textContent = "❤️ Add to Wishlist";
+wishlistButton.type = "button";
+
+wishlistButton.addEventListener("click", function() {
+
+    let wishlist = [];
+
+    try {
+        wishlist = JSON.parse(
+            localStorage.getItem("kdGamesWishlist") || "[]"
+        );
+    } catch (error) {
+        wishlist = [];
+    }
+
+    if (wishlist.includes(game.id)) {
+        alert("This game is already in your wishlist!");
+        return;
+    }
+
+    wishlist.push(game.id);
+
+    localStorage.setItem(
+        "kdGamesWishlist",
+        JSON.stringify(wishlist)
+    );
+
+    wishlistButton.textContent = "❤️ Added";
+
+    alert("Game added to your wishlist!");
+
+});
+
+// GAME COMPARISON BUTTON
+const compareButton = document.createElement("button");
+
+compareButton.className = "compare-btn";
+compareButton.textContent = "⚖️ Add to Compare";
+compareButton.type = "button";
+
+compareButton.addEventListener("click", function() {
+
+    let comparison = [];
+
+    try {
+        comparison = JSON.parse(
+            localStorage.getItem("kdGamesComparison") || "[]"
+        );
+    } catch (error) {
+        comparison = [];
+    }
+
+    if (comparison.includes(game.id)) {
+        alert("This game is already selected!");
+        return;
+    }
+
+    if (comparison.length >= 3) {
+        alert("You can compare a maximum of 3 games.");
+        return;
+    }
+
+    comparison.push(game.id);
+
+    localStorage.setItem(
+        "kdGamesComparison",
+        JSON.stringify(comparison)
+    );
+
+    compareButton.textContent = "✓ Added to Compare";
+
+    alert("Game added to comparison!");
+
+});
+
+info.append(
+    title,
+    platform,
+    category,
+    details,
+    wishlistButton,
+    compareButton
+);
+
+    card.append(imageArea, info);
+
+    return card;
+}
+
+
+// DISPLAY GAMES
+async function displayGames() {
+
+    const games = await getGames();
+
+    const search =
+        searchInput.value.toLowerCase().trim();
+
+    const filteredGames = games.filter(game => {
+
+        const platformMatch =
+            selectedPlatform === "all" ||
+            game.platform === selectedPlatform;
+
+        const categoryMatch =
+            selectedCategory === "all" ||
+            game.category.toLowerCase() ===
+            selectedCategory.toLowerCase();
+
+        const searchMatch =
+            (game.name || "").toLowerCase().includes(search) ||
+            (game.category || "").toLowerCase().includes(search) ||
+            (game.description || "").toLowerCase().includes(search);
+
+        return platformMatch &&
+               categoryMatch &&
+               searchMatch;
+
+    });
+    // SORT GAMES
+const sortMode = gameSort.value;
+
+if (sortMode === "recent") {
+
+    // Newest games first (latest entries in storage)
+    filteredGames.reverse();
+
+} else if (sortMode === "name") {
+
+    filteredGames.sort((a, b) =>
+        (a.name || "").localeCompare(b.name || "")
+    );
+
+} else if (sortMode === "rating") {
+
+    function getAverageRating(game) {
+
+        try {
+            const reviews = JSON.parse(
+                localStorage.getItem("kdGameReviews_" + game.id) || "[]"
+            );
+
+            if (!Array.isArray(reviews) || reviews.length === 0) {
+                return 0;
+            }
+
+            const ratings = reviews.map(review =>
+                Number(
+                    typeof review === "object"
+                        ? review.rating ?? review.stars ?? review.score
+                        : review
+                )
+            ).filter(rating =>
+                Number.isFinite(rating) && rating > 0
+            );
+
+            if (ratings.length === 0) return 0;
+
+            return ratings.reduce((sum, rating) => sum + rating, 0)
+                / ratings.length;
+
+        } catch (error) {
+            return 0;
+        }
+    }
+
+    filteredGames.sort((a, b) =>
+        getAverageRating(b) - getAverageRating(a)
+    );
+
+} else if (sortMode === "downloads") {
+
+    let downloads = {};
+
+    try {
+        downloads = JSON.parse(
+            localStorage.getItem("kdGameDownloads") || "{}"
+        );
+    } catch (error) {
+        downloads = {};
+    }
+
+    filteredGames.sort((a, b) =>
+        (Number(downloads[b.id]) || 0) -
+        (Number(downloads[a.id]) || 0)
+    );
+
+}
+
+    gamesContainer.replaceChildren();
+
+    gameCount.textContent =
+        filteredGames.length + " game(s) found";
+
+    if (filteredGames.length === 0) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "empty-library";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "No Games Found";
+
+        const message = document.createElement("p");
+        message.textContent =
+            "Try another search or add games through the Admin Dashboard.";
+
+        empty.append(heading, message);
+
+        gamesContainer.appendChild(empty);
+
+        return;
+    }
+
+    filteredGames.forEach(game => {
+
+        gamesContainer.appendChild(
+            createGameCard(game)
+        );
+
+    });
+
+}
+
+// PLATFORM FILTER
+platformButtons.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        selectedPlatform = button.dataset.platform;
+
+        platformButtons.forEach(btn =>
+            btn.classList.remove("active")
+        );
+
+        button.classList.add("active");
+
+        displayGames();
+
+    });
+
+});
+
+// CATEGORY FILTER
+categoryFilters.addEventListener("click", event => {
+
+    const button = event.target.closest("button");
+
+    if (!button) return;
+
+    selectedCategory = button.dataset.category;
+
+    categoryFilters.querySelectorAll("button").forEach(btn =>
+        btn.classList.remove("active")
+    );
+
+    button.classList.add("active");
+
+    displayGames();
+
+});
+
+// SORTING
+gameSort.addEventListener("change", displayGames);
+
+// SEARCH
+searchButton.addEventListener("click", displayGames);
+
+searchInput.addEventListener("input", displayGames);
+
+
+// INITIAL DISPLAY AND HOMEPAGE CATEGORY LINK
+
+loadCategoryButtons();
+
+const urlParams = new URLSearchParams(window.location.search);
+
+const requestedCategory = urlParams.get("category");
+
+if (requestedCategory) {
+
+    const matchingButton = Array.from(
+        categoryFilters.querySelectorAll("button")
+    ).find(button =>
+        button.dataset.category.toLowerCase() ===
+        requestedCategory.toLowerCase()
+    );
+
+    if (matchingButton) {
+
+        selectedCategory = matchingButton.dataset.category;
+
+        categoryFilters.querySelectorAll("button").forEach(button =>
+            button.classList.remove("active")
+        );
+
+        matchingButton.classList.add("active");
+    }
+}
+// DISPLAY GAMES ON PAGE LOAD
+displayGames();
+
+// UPDATE IF STORAGE CHANGES IN ANOTHER TAB
+window.addEventListener("storage", event => {
+
+    if (event.key === STORAGE_KEY) {
+        displayGames();
+    }
+
+});
+
+</script>
+
+</body>
+</html>

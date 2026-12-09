@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Compare Games - KD Games</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .compare-section {
+            padding: 40px 5%;
+        }
+
+        .compare-section h1 {
+            text-align: center;
+            color: #c084fc;
+            margin-bottom: 25px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #17142b;
+            color: white;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            border: 1px solid #49376d;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .comparison-table th {
+            color: #c084fc;
+        }
+
+        .comparison-table td:first-child {
+            font-weight: bold;
+            color: #c084fc;
+        }
+
+        .comparison-table img {
+            width: 130px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .remove-compare {
+            background: #991b1b;
+            color: white;
+            border: none;
+            padding: 9px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .empty-comparison {
+            text-align: center;
+            color: #ccc;
+            padding: 40px;
+        }
+
+        .back-games {
+            display: inline-block;
+            margin: 20px 0;
+            padding: 12px 18px;
+            background: #9333ea;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="logo">KD <span>GAMES</span></div>
+
+    <nav class="navbar">
+        <a href="index.html">Home</a>
+        <a href="games.html">Games</a>
+        <a href="wishlist.html">❤️ Wishlist</a>
+        <a href="compare.html">⚖️ Compare</a>
+    </nav>
+</header>
+
+<section class="compare-section">
+
+    <h1>⚖️ Compare Games</h1>
+
+    <div id="comparison-container">
+        <p class="empty-comparison">Loading comparison...</p>
+    </div>
+
+    <a href="games.html" class="back-games">
+        + Add More Games
+    </a>
+
+</section>
+
+<script>
+
+function getGames() {
+    try {
+        const games = JSON.parse(
+            localStorage.getItem("kdGamesLibrary") || "[]"
+        );
+
+        return Array.isArray(games) ? games : [];
+
+    } catch (error) {
+        return [];
+    }
+}
+
+function getComparison() {
+    try {
+        const selected = JSON.parse(
+            localStorage.getItem("kdGamesComparison") || "[]"
+        );
+
+        return Array.isArray(selected) ? selected : [];
+
+    } catch (error) {
+        return [];
+    }
+}
+
+function getAverageRating(game) {
+
+    try {
+        const reviews = JSON.parse(
+            localStorage.getItem("kdGameReviews_" + game.id) || "[]"
+        );
+
+        if (!Array.isArray(reviews) || reviews.length === 0) {
+            return "Not rated";
+        }
+
+        const ratings = reviews.map(review =>
+            Number(
+                typeof review === "object"
+                    ? review.rating ?? review.stars ?? review.score
+                    : review
+            )
+        ).filter(rating =>
+            Number.isFinite(rating) && rating > 0
+        );
+
+        if (ratings.length === 0) return "Not rated";
+
+        const average = ratings.reduce(
+            (sum, rating) => sum + rating, 0
+        ) / ratings.length;
+
+        return average.toFixed(1) + " / 5";
+
+    } catch (error) {
+        return "Not rated";
+    }
+}
+
+function loadComparison() {
+
+    const container =
+        document.getElementById("comparison-container");
+
+    const selectedIds = getComparison();
+    const games = getGames();
+
+    const selectedGames = selectedIds
+        .map(id => games.find(game => game.id === id))
+        .filter(Boolean);
+
+    container.replaceChildren();
+
+    if (selectedGames.length === 0) {
+
+        const message = document.createElement("p");
+        message.className = "empty-comparison";
+        message.textContent =
+            "No games selected. Visit the Games Library to add games.";
+
+        container.appendChild(message);
+        return;
+    }
+
+    const table = document.createElement("table");
+    table.className = "comparison-table";
+
+    const rows = [
+        ["Game", game => game.name],
+        ["Developer", game => game.developer || "Not provided"],
+        ["Platform", game => game.platform || "Not provided"],
+        ["Category", game => game.category || "Not provided"],
+        ["Type", game => game.type || "Not provided"],
+        ["Price", game => game.type === "paid"
+            ? "GH₵ " + (game.price || "Not provided")
+            : "Free"],
+        ["Game Size", game => game.size || "Not provided"],
+        ["Release Date", game => game.releaseDate || "Not provided"],
+        ["Rating", game => getAverageRating(game)],
+        ["System Requirements", game => game.specs || "Not provided"]
+    ];
+
+    const headerRow = document.createElement("tr");
+
+    const firstHeader = document.createElement("th");
+    firstHeader.textContent = "Features";
+    headerRow.appendChild(firstHeader);
+
+    selectedGames.forEach(game => {
+
+    const header = document.createElement("th");
+
+    // GAME COVER IMAGE
+    const image = document.createElement("img");
+
+    image.alt = game.name;
+    image.className = "comparison-game-image";
+
+    header.appendChild(image);
+
+    // GAME NAME
+    const name = document.createElement("p");
+    name.textContent = game.name;
+
+    header.appendChild(name);
+
+    // LOAD IMAGE FROM INDEXEDDB
+    if (game.imageFileId) {
+
+        const request = indexedDB.open("kdGamesFiles", 1);
+
+        request.onsuccess = function() {
+
+            const db = request.result;
+
+            const transaction = db.transaction("files", "readonly");
+            const store = transaction.objectStore("files");
+
+            const getRequest = store.get(game.imageFileId);
+
+            getRequest.onsuccess = function() {
+
+                if (getRequest.result && getRequest.result.blob) {
+
+                    image.src = URL.createObjectURL(
+                        getRequest.result.blob
+                    );
+
+                } else {
+                    image.style.display = "none";
+                }
+
+                db.close();
+            };
+        };
+
+    } else if (game.image) {
+
+        image.src = game.image;
+
+    } else {
+
+        image.style.display = "none";
+    }
+
+    headerRow.appendChild(header);
+});
+
+    table.appendChild(headerRow);
+
+    rows.forEach(([label, getValue]) => {
+
+        const row = document.createElement("tr");
+
+        const heading = document.createElement("td");
+        heading.textContent = label;
+        row.appendChild(heading);
+
+        selectedGames.forEach(game => {
+
+            const cell = document.createElement("td");
+            cell.textContent = getValue(game);
+
+            row.appendChild(cell);
+        });
+
+        table.appendChild(row);
+    });
+
+    // REMOVE GAME ROW
+    const removeRow = document.createElement("tr");
+
+    const removeHeading = document.createElement("td");
+    removeHeading.textContent = "Remove";
+    removeRow.appendChild(removeHeading);
+
+    selectedGames.forEach(game => {
+
+        const cell = document.createElement("td");
+
+        const button = document.createElement("button");
+        button.className = "remove-compare";
+        button.textContent = "Remove";
+
+        button.addEventListener("click", () => {
+
+            const updated = getComparison().filter(
+                id => id !== game.id
+            );
+
+            localStorage.setItem(
+                "kdGamesComparison",
+                JSON.stringify(updated)
+            );
+
+            loadComparison();
+        });
+
+        cell.appendChild(button);
+        removeRow.appendChild(cell);
+    });
+
+    table.appendChild(removeRow);
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "table-wrapper";
+    wrapper.appendChild(table);
+
+    container.appendChild(wrapper);
+}
+
+loadComparison();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,912 @@
+
+/* GENERAL SETTINGS */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #080810;
+    color: white;
+}
+
+/* HEADER */
+.header {
+    width: 100%;
+    padding: 20px 7%;
+    background: #10101d;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid #27213e;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    color: #a855f7;
+}
+
+.logo span {
+    color: white;
+}
+
+.navbar {
+    display: flex;
+    gap: 30px;
+}
+
+.navbar a {
+    text-decoration: none;
+    color: white;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.navbar a:hover {
+    color: #a855f7;
+}
+
+.menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+/* HERO SECTION */
+.hero {
+    min-height: 520px;
+    display: flex;
+    align-items: center;
+    padding: 70px 7%;
+    background:
+        linear-gradient(90deg, #080810 25%, rgba(8,8,16,.65)),
+        url("https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1600")
+        center/cover no-repeat;
+}
+
+.hero-content {
+    max-width: 650px;
+}
+
+.welcome {
+    color: #c084fc;
+    letter-spacing: 4px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.hero h1 {
+    font-size: 55px;
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+.hero h1 span {
+    display: block;
+    color: #a855f7;
+}
+
+.hero-content p {
+    color: #c4c4d0;
+    line-height: 1.8;
+    margin-bottom: 30px;
+}
+
+.hero-btn {
+    display: inline-block;
+    background: #9333ea;
+    color: white;
+    padding: 15px 30px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: .3s;
+}
+
+.hero-btn:hover {
+    background: #7e22ce;
+    transform: translateY(-3px);
+}
+
+/* SEARCH SECTION */
+.search-section {
+    padding: 60px 7%;
+    text-align: center;
+}
+
+.search-section h2,
+.categories h2,
+.featured-games h2,
+.about h2 {
+    font-size: 30px;
+    margin-bottom: 25px;
+}
+
+.search-box {
+    display: flex;
+    max-width: 600px;
+    margin: auto;
+}
+
+.search-box input {
+    flex: 1;
+    padding: 16px;
+    background: #171725;
+    color: white;
+    border: 1px solid #39304e;
+    outline: none;
+    border-radius: 7px 0 0 7px;
+}
+
+.search-box button {
+    background: #9333ea;
+    color: white;
+    border: none;
+    padding: 0 25px;
+    cursor: pointer;
+    border-radius: 0 7px 7px 0;
+}
+
+/* CATEGORIES */
+.categories {
+    padding: 40px 7%;
+    text-align: center;
+}
+
+.category-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.category-card {
+    background: #151522;
+    padding: 25px;
+    border: 1px solid #302344;
+    border-radius: 10px;
+    font-size: 18px;
+    transition: .3s;
+    cursor: pointer;
+}
+
+.category-card:hover {
+    background: #302044;
+    transform: translateY(-5px);
+    border-color: #a855f7;
+}
+
+/* FEATURED GAMES */
+.featured-games {
+    padding: 60px 7%;
+}
+
+.featured-games h2,
+.section-description {
+    text-align: center;
+}
+
+.section-description {
+    color: #aaa;
+    margin-bottom: 35px;
+}
+
+.games-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.game-card {
+    background: #151522;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #302344;
+    transition: .3s;
+}
+
+.game-card:hover {
+    transform: translateY(-7px);
+    border-color: #a855f7;
+    box-shadow: 0 10px 30px #9333ea22;
+}
+
+.game-image {
+    height: 190px;
+    background: linear-gradient(135deg, #301050, #10101d);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 70px;
+}
+
+.game-info {
+    padding: 22px;
+}
+
+.game-info h3 {
+    margin-bottom: 12px;
+}
+
+.game-info p {
+    color: #aaa;
+    margin-bottom: 20px;
+}
+
+.game-info a {
+    display: inline-block;
+    text-decoration: none;
+    color: white;
+    background: #9333ea;
+    padding: 10px 18px;
+    border-radius: 5px;
+}
+
+/* ABOUT */
+.about {
+    padding: 70px 7%;
+    text-align: center;
+    background: #11111e;
+}
+
+.about p {
+    color: #bbb;
+    line-height: 1.9;
+    max-width: 700px;
+    margin: auto;
+}
+
+/* FOOTER */
+.footer {
+    background: #080810;
+    padding: 40px 7%;
+    text-align: center;
+    border-top: 1px solid #29213c;
+}
+
+.footer h2 {
+    color: #a855f7;
+    margin-bottom: 15px;
+}
+
+.footer p {
+    color: #999;
+    margin: 10px 0;
+}
+
+/* MOBILE RESPONSIVENESS */
+@media (max-width: 768px) {
+
+    .navbar {
+        display: none;
+        position: absolute;
+        top: 70px;
+        left: 0;
+        width: 100%;
+        background: #10101d;
+        flex-direction: column;
+        padding: 25px;
+        gap: 20px;
+    }
+
+    .navbar.active {
+        display: flex;
+    }
+
+    .menu-btn {
+        display: block;
+    }
+
+    .hero h1 {
+        font-size: 38px;
+    }
+
+    .category-container,
+    .games-container {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        min-height: 450px;
+    }
+
+    .search-box {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .search-box input,
+    .search-box button {
+        padding: 15px;
+        border-radius: 7px;
+    }
+}
+
+/* GAME LIBRARY */
+.platform-btn {
+    color: white;
+    border: 1px solid #302344;
+    width: 100%;
+}
+
+.platform-btn.active {
+    background: #9333ea;
+    border-color: #c084fc;
+    box-shadow: 0 0 15px #9333ea55;
+}
+
+#library-games .game-card {
+    min-width: 0;
+}
+
+/* GAME DETAILS PAGE */
+
+.game-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 45px;
+    align-items: center;
+    padding: 80px 7%;
+    min-height: 500px;
+}
+
+.details-image {
+    min-height: 350px;
+    background: linear-gradient(135deg, #301050, #10101d);
+    border: 1px solid #9333ea;
+    border-radius: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 120px;
+}
+
+.details-content h1 {
+    font-size: 42px;
+    margin-bottom: 20px;
+}
+
+.details-content > p {
+    color: #bbb;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+.game-specs {
+    background: #151522;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+.game-specs p {
+    margin: 12px 0;
+    color: #ccc;
+}
+
+.game-specs strong {
+    color: #c084fc;
+}
+
+.download-note {
+    font-size: 13px;
+    margin-top: 18px;
+}
+
+@media (max-width: 768px) {
+
+    .game-details {
+        grid-template-columns: 1fr;
+        padding: 40px 7%;
+    }
+
+    .details-content h1 {
+        font-size: 32px;
+    }
+
+    .details-image {
+        min-height: 250px;
+    }
+
+}
+
+
+
+/* FEATURED GAMES IMAGE SIZE */
+#games-container .game-image {
+    width: 100%;
+    height: 190px;
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+    background: #17142b;
+}
+
+#games-container .game-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+#games-container .game-card:hover .game-image img {
+    transform: scale(1.05);
+}
+
+/* FEATURED GAMES CARD */
+#games-container .game-card {
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+/* ==============================
+   KD GAMES - RATINGS & REVIEWS
+============================== */
+
+#reviews-section {
+    background: #100d20;
+    padding: 30px;
+    border: 1px solid rgba(155, 92, 255, 0.25);
+    border-radius: 16px;
+    margin-top: 30px;
+}
+
+#reviews-section h2 {
+    color: #ffffff;
+    font-size: 26px;
+    margin-bottom: 25px;
+}
+
+#average-rating {
+    background: linear-gradient(135deg, #251344, #17102d);
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border: 1px solid #6335a8;
+}
+
+#average-rating h3 {
+    color: #c084fc;
+    font-size: 32px;
+    margin-bottom: 5px;
+}
+
+#average-rating p {
+    color: #cbd5e1;
+    margin: 0;
+}
+
+/* REVIEW CARDS */
+
+#reviews-list {
+    display: grid;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.review-card {
+    background: #1b1730;
+    border: 1px solid #30264d;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.review-card h4 {
+    color: #ffffff;
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.review-card p {
+    color: #d1d5db;
+    margin: 8px 0;
+    line-height: 1.6;
+}
+
+.review-card p:nth-child(2) {
+    color: #fbbf24;
+    font-size: 18px;
+}
+
+.review-card small {
+    color: #9ca3af;
+}
+
+/* REVIEW FORM */
+
+.review-form {
+    background: #1b1730;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #30264d;
+}
+
+.review-form h3 {
+    color: #c084fc;
+    margin-bottom: 20px;
+}
+
+.review-form label {
+    display: block;
+    color: #ffffff;
+    margin: 15px 0 8px;
+}
+
+.review-form input,
+.review-form select,
+.review-form textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #49376d;
+    border-radius: 8px;
+    background: #100d20;
+    color: #ffffff;
+    outline: none;
+    font-size: 15px;
+}
+
+.review-form input:focus,
+.review-form select:focus,
+.review-form textarea:focus {
+    border-color: #a855f7;
+}
+
+.review-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.review-form button {
+    margin-top: 20px;
+    padding: 13px 25px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #9333ea, #6d28d9);
+    color: #ffffff;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.review-form button:hover {
+    background: linear-gradient(135deg, #a855f7, #7c3aed);
+    transform: translateY(-2px);
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+    #reviews-section {
+        padding: 18px;
+    }
+
+    #reviews-section h2 {
+        font-size: 22px;
+    }
+
+    #average-rating h3 {
+        font-size: 27px;
+    }
+
+    .review-form {
+        padding: 18px;
+    }
+}
+
+/* TOP RATED GAMES */
+.top-rated-section {
+    padding: 40px 5%;
+    margin-top: 30px;
+}
+
+.top-rated-section h2 {
+    color: #c084fc;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.top-rated-section > p {
+    color: #cbd5e1;
+    margin-bottom: 25px;
+}
+
+#top-rated-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+}
+
+#top-rated-container .game-card {
+    background: #17142b;
+    border: 1px solid #49376d;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#top-rated-container .game-card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+}
+
+#top-rated-container .game-card h3 {
+    color: #ffffff;
+    padding: 12px;
+}
+
+#top-rated-container .game-card p {
+    color: #c084fc;
+    padding: 0 12px 12px;
+}
+
+/* MOST DOWNLOADED GAMES */
+.most-downloaded-section {
+    padding: 40px 5%;
+    margin-top: 30px;
+}
+
+.most-downloaded-section h2 {
+    color: #c084fc;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.most-downloaded-section > p {
+    color: #cbd5e1;
+    margin-bottom: 25px;
+}
+
+#most-downloaded-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+}
+
+#most-downloaded-container .game-card {
+    background: #17142b;
+    border: 1px solid #49376d;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#most-downloaded-container .game-image {
+    width: 100%;
+    height: 190px;
+    overflow: hidden;
+}
+
+#most-downloaded-container .game-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+#most-downloaded-container .game-card h3,
+#most-downloaded-container .game-card p {
+    color: #ffffff;
+    padding: 10px 12px;
+}
+
+/* ==============================
+   KD GAMES - GAME CATEGORIES
+============================== */
+
+.game-categories-section {
+    padding: 40px 5%;
+    margin-top: 30px;
+}
+
+.game-categories-section h2 {
+    color: #c084fc;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.game-categories-section > p {
+    color: #cbd5e1;
+    margin-bottom: 25px;
+}
+
+.categories-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 20px;
+}
+
+.category-card {
+    background: linear-gradient(135deg, #251344, #17102d);
+    border: 1px solid #6335a8;
+    border-radius: 14px;
+    padding: 28px 15px;
+    text-align: center;
+    text-decoration: none;
+    transition: 0.3s ease;
+}
+
+.category-card:hover {
+    transform: translateY(-6px);
+    border-color: #c084fc;
+    box-shadow: 0 8px 25px rgba(168, 85, 247, 0.2);
+}
+
+.category-card span {
+    font-size: 38px;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.category-card h3 {
+    color: #ffffff;
+    font-size: 17px;
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .categories-container {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .category-card {
+        padding: 22px 10px;
+    }
+}
+/* GAME LIBRARY SORTING */
+.sorting-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 20px auto 30px;
+    padding: 0 15px;
+}
+
+.sorting-container label {
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.sorting-container select {
+    background: #151522;
+    color: #ffffff;
+    border: 1px solid #9333ea;
+    padding: 12px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    outline: none;
+}
+
+.sorting-container select:focus {
+    border-color: #c084fc;
+}
+
+.sorting-container select option {
+    background: #151522;
+    color: #ffffff;
+}
+
+@media (max-width: 480px) {
+    .sorting-container {
+        flex-direction: column;
+    }
+
+    .sorting-container select {
+        width: 100%;
+        max-width: 280px;
+    }
+}
+/* WISHLIST BUTTON */
+.wishlist-btn {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 11px;
+    background: #3b1630;
+    color: #ffffff;
+    border: 1px solid #ec4899;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s ease;
+}
+
+.wishlist-btn:hover {
+    background: #be185d;
+    transform: translateY(-2px);
+}
+
+.wishlist-btn:focus {
+    outline: 2px solid #f9a8d4;
+    outline-offset: 2px;
+}
+/* GAME COMPARISON BUTTON */
+.compare-btn {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 11px;
+    background: #172554;
+    color: #ffffff;
+    border: 1px solid #3b82f6;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s ease;
+}
+
+.compare-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+/* GAME COMPARISON COVER IMAGES */
+.comparison-game-image {
+    width: 150px;
+    height: 110px;
+    object-fit: cover;
+    display: block;
+    margin: 0 auto 12px;
+    border-radius: 10px;
+    border: 2px solid #9333ea;
+    background: #17142b;
+}
+
+.comparison-table th p {
+    color: #c084fc;
+    font-weight: bold;
+    margin: 8px 0;
+}
+/* SCREENSHOT CARDS AND CAPTIONS */
+.screenshot-card {
+    background: #1b1930;
+    border: 1px solid #49376d;
+    border-radius: 12px;
+    padding: 8px;
+    overflow: hidden;
+}
+
+.screenshot-caption {
+    color: #c084fc;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    margin: 10px 0 5px;
+}
+
+/* KD GAMES ADMIN LOGOUT BUTTON */
+
+#admin-logout {
+    display: block;
+    margin: 0 0 25px auto;
+    padding: 11px 24px;
+    background: linear-gradient(135deg, #7c3aed, #9333ea);
+    color: #ffffff;
+    border: 1px solid #a78bfa;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#admin-logout:hover {
+    background: linear-gradient(135deg, #9333ea, #c084fc);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 18px rgba(147, 51, 234, 0.35);
+}
+
+#admin-logout:active {
+    transform: scale(0.97);
+}

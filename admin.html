@@ -1,0 +1,1972 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KD Games - Admin Dashboard</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.admin-container {
+    padding: 35px 7%;
+}
+.admin-heading {
+    margin-bottom: 30px;
+}
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 35px;
+}
+.admin-card, .admin-form {
+    background: #151522;
+    padding: 25px;
+    border: 1px solid #302344;
+    border-radius: 12px;
+}
+.admin-card h3 {
+    color: #c084fc;
+    margin-bottom: 15px;
+}
+.admin-card p {
+    font-size: 30px;
+    font-weight: bold;
+}
+.admin-form {
+    margin-bottom: 30px;
+}
+.admin-form h2 {
+    margin-bottom: 20px;
+}
+.admin-form input,
+.admin-form select,
+.admin-form textarea {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0 15px;
+    background: #080810;
+    color: white;
+    border: 1px solid #39304e;
+    border-radius: 6px;
+}
+.admin-form button {
+    background: #9333ea;
+    color: white;
+    padding: 13px 25px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.admin-table th,
+.admin-table td {
+    padding: 14px;
+    border-bottom: 1px solid #302344;
+    text-align: left;
+}
+.admin-table button {
+    padding: 8px 12px;
+    margin: 3px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.edit-btn { background: #2563eb; color: white; }
+.delete-btn { background: #dc2626; color: white; }
+
+@media(max-width: 700px) {
+    .admin-stats { grid-template-columns: 1fr; }
+    .admin-table { font-size: 12px; }
+    .admin-table th, .admin-table td { padding: 8px; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="logo">KD <span>ADMIN</span></div>
+    <a href="index.html" style="color:white;text-decoration:none">
+        Visit Website
+    </a>
+
+</header>
+
+<!-- KD GAMES ADMIN LOGIN -->
+<div id="admin-login" class="admin-form"
+     style="max-width:450px;margin:60px auto;padding:30px;">
+
+    <h2 style="text-align:center;">KD Games Admin Login</h2>
+
+    <p style="text-align:center;color:#aaa;">
+        Sign in to manage your gaming library.
+    </p>
+
+    <form id="login-form">
+
+        <label>Email Address</label>
+        <input
+            type="email"
+            id="admin-email"
+            placeholder="Enter your email"
+            required
+        >
+
+        <label>Password</label>
+        <input
+            type="password"
+            id="admin-password"
+            placeholder="Enter your password"
+            required
+        >
+
+        <button type="submit" style="width:100%;">
+            Login
+        </button>
+
+        <p id="login-error"
+           style="color:#ff5555;margin-top:15px;">
+        </p>
+
+    </form>
+</div>
+
+<main class="admin-container" id="admin-dashboard" hidden>
+    <button id="admin-logout" type="button">
+    Logout
+</button>
+
+    <div class="admin-heading">
+        <p class="welcome">MANAGEMENT CENTER</p>
+        <h1>KD Games Dashboard</h1>
+        <p style="color:#aaa;margin-top:10px">
+            Manage your gaming library.
+        </p>
+    </div>
+
+    <div class="admin-stats">
+        <div class="admin-card">
+            <h3>Total Games</h3>
+            <p id="total-games">0</p>
+        </div>
+
+        <div class="admin-card">
+            <h3>PC Games</h3>
+            <p id="pc-games">0</p>
+        </div>
+
+        <div class="admin-card">
+            <h3>Android Games</h3>
+            <p id="android-games">0</p>
+        </div>
+    </div>
+
+<!-- KD GAMES ANALYTICS -->
+<div class="admin-form" id="games-analytics">
+
+    <h2>Dashboard Analytics</h2>
+
+    <div class="admin-stats">
+
+        <div class="admin-card">
+            <h3>Total Reviews</h3>
+            <p id="analytics-total-reviews">0</p>
+        </div>
+
+        <div class="admin-card">
+            <h3>Average Rating</h3>
+            <p id="analytics-average-rating">0.0 ⭐</p>
+        </div>
+
+        <div class="admin-card">
+            <h3>Most Reviewed Game</h3>
+            <p id="analytics-most-reviewed">None</p>
+        </div>
+
+        <div class="admin-card">
+            <h3>Highest Rated Game</h3>
+            <p id="analytics-highest-rated">None</p>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- CATEGORY MANAGEMENT -->
+<div class="admin-form" id="category-management">
+
+    <h2>Manage Game Categories</h2>
+
+    <label>New Category Name</label>
+    <input
+        type="text"
+        id="new-category-name"
+        placeholder="Enter category name"
+    >
+
+    <button type="button" id="add-category-btn">
+        Add Category
+    </button>
+
+    <h3 style="margin-top:25px;">Existing Categories</h3>
+
+    <div id="categories-list">
+        <p>No categories available yet.</p>
+    </div>
+
+</div>
+
+    <form class="admin-form" id="game-form">
+
+        
+<h2 id="form-heading">Add New Game</h2>
+
+<input type="hidden" id="edit-id">
+
+<label>Game Name</label>
+<input type="text" id="game-name"
+    placeholder="Enter game name" required>
+
+<label>Platform</label>
+<select id="game-platform" required>
+    <option value="pc">PC</option>
+    <option value="android">Android</option>
+</select>
+
+<label>Game Type</label>
+<select id="game-type" required>
+    <option value="free">Free</option>
+    <option value="paid">Paid</option>
+</select>
+
+<label>Game Price (GH₵)</label>
+<input type="number" id="game-price"
+    placeholder="Enter price if paid"
+    min="0" step="0.01">
+
+<label>Category</label>
+<select id="game-category" required>
+    <option value="">Select a category</option>
+</select>
+
+<label>Short Description</label>
+<textarea id="game-description"
+    placeholder="Write a short game description" required></textarea>
+
+<label>Developer</label>
+<input type="text" id="game-developer"
+    placeholder="Game developer">
+
+<label>Release Date</label>
+<input type="date" id="game-release">
+
+<label>Game Size</label>
+<input type="text" id="game-size"
+    placeholder="e.g. 2.5 GB">
+
+<label>Main Game Picture</label>
+<input
+    type="file"
+    id="game-image"
+    accept="image/*"
+>
+<div id="existing-main-image" style="margin:15px 0;"></div>
+
+<label>Additional Screenshots (Select at least 3)</label>
+<input
+    type="file"
+    id="game-screenshots"
+    accept="image/*"
+    multiple
+>
+<small>Select at least 3 screenshots for each game.</small>
+<div id="existing-screenshots"
+     style="display:flex;flex-wrap:wrap;gap:12px;margin:15px 0;">
+</div>
+
+<label>Gameplay Video</label>
+<input
+    type="file"
+    id="game-video"
+    accept="video/*"
+>
+<div id="existing-game-video" style="margin:15px 0;"></div>
+
+<label>System Requirements / Specifications</label>
+<textarea id="game-specs"
+    placeholder="Minimum requirements:
+Operating System:
+Processor:
+RAM:
+Graphics:
+Storage:
+Android Version (if applicable):"></textarea>
+
+<label>Official Download or Purchase URL</label>
+<input type="url" id="game-download"
+    placeholder="https://official-game-website.com"
+    required>
+
+<button type="submit" id="save-btn">
+    Add Game
+</button>
+
+<button type="button" id="cancel-btn"
+    style="display:none;background:#555">
+    Cancel Edit
+</button>
+
+
+    </form>
+
+    <!-- SUPABASE GAME MIGRATION -->
+<div class="admin-form" id="supabase-migration">
+
+    <h2>Online Database</h2>
+
+    <p style="color:#aaa;margin-bottom:15px;">
+        Transfer your existing games, pictures, screenshots
+        and gameplay videos to Supabase.
+    </p>
+
+    <button type="button" id="migrate-games-btn">
+        Migrate Existing Games to Supabase
+    </button>
+
+    <p id="migration-status"
+       style="margin-top:15px;color:#c084fc;">
+    </p>
+
+</div>
+
+    <div class="admin-form">
+        <h2>Manage Games</h2>
+
+        <div style="overflow-x:auto">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Game</th>
+                        <th>Platform</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="games-list"></tbody>
+            </table>
+        </div>
+
+        <p id="empty-message" style="color:#aaa;margin-top:20px">
+            No games added yet.
+        </p>
+    </div>
+
+
+    <!-- MANAGE GAME REVIEWS -->
+    <div class="admin-form" id="review-management">
+        <h2>Manage Reviews</h2>
+
+<div class="review-filters">
+
+    <input
+        type="text"
+        id="review-search"
+        placeholder="Search by game or reviewer..."
+    >
+
+    <select id="review-rating-filter">
+        <option value="all">All Ratings</option>
+        <option value="5">5 Stars</option>
+        <option value="4">4 Stars</option>
+        <option value="3">3 Stars</option>
+        <option value="2">2 Stars</option>
+        <option value="1">1 Star</option>
+    </select>
+
+</div>
+
+
+        <div class="admin-stats">
+            <div class="admin-card">
+                <h3>Total Reviews</h3>
+                <p id="total-reviews">0</p>
+            </div>
+        </div>
+
+        <div style="overflow-x:auto">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Game</th>
+                        <th>Reviewer</th>
+                        <th>Rating</th>
+                        <th>Comment</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="reviews-management-list"></tbody>
+            </table>
+        </div>
+
+        <p id="no-reviews-message"
+           style="color:#aaa;margin-top:20px">
+            No reviews submitted yet.
+        </p>
+    </div>
+</main>
+<!-- RECENT REVIEWS -->
+<div class="admin-form" id="recent-reviews-section">
+
+    <h2>Recent Reviews</h2>
+
+    <div id="recent-reviews-list">
+        <p>No recent reviews yet.</p>
+    </div>
+
+</div>
+
+
+<script type="module">
+import { supabase } from "./supabase.js";
+const STORAGE_KEY = "kdGamesLibrary";
+const DB_NAME = "kdGamesFiles";
+const STORE_NAME = "files";
+
+const form = document.getElementById("game-form");
+const gamesList = document.getElementById("games-list");
+
+// OPEN INDEXEDDB
+function openFileDB() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+
+        request.onupgradeneeded = () => {
+            const db = request.result;
+
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME, {
+                    keyPath: "id"
+                });
+            }
+        };
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+// SAVE FILE
+async function saveFile(id, file) {
+    const db = await openFileDB();
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, "readwrite");
+
+        transaction.objectStore(STORE_NAME).put({
+            id: id,
+            blob: file,
+            name: file.name,
+            type: file.type
+        });
+
+        transaction.oncomplete = () => {
+            db.close();
+            resolve();
+        };
+
+        transaction.onerror = () => {
+            db.close();
+            reject(transaction.error);
+        };
+    });
+}
+
+// DELETE FILE
+async function deleteFile(id) {
+    if (!id) return;
+
+    const db = await openFileDB();
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, "readwrite");
+
+        transaction.objectStore(STORE_NAME).delete(id);
+
+        transaction.oncomplete = () => {
+            db.close();
+            resolve();
+        };
+
+        transaction.onerror = () => {
+            db.close();
+            reject(transaction.error);
+        };
+    });
+}
+
+// GET SAVED FILE FROM INDEXEDDB
+async function getFile(id) {
+    if (!id) return null;
+
+    const db = await openFileDB();
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, "readonly");
+
+        const request = transaction
+            .objectStore(STORE_NAME)
+            .get(id);
+
+        request.onsuccess = () => {
+            db.close();
+            resolve(request.result || null);
+        };
+
+        request.onerror = () => {
+            db.close();
+            reject(request.error);
+        };
+    });
+}
+
+// UPLOAD LOCAL MEDIA TO SUPABASE STORAGE
+
+async function uploadLocalFile(fileId, folder) {
+
+    const fileRecord = await getFile(fileId);
+
+    if (!fileRecord) {
+        throw new Error("Unable to find the selected media file.");
+    }
+
+    const safeName = (fileRecord.name || "file")
+        .replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    const storagePath =
+        folder + "/" + encodeURIComponent(fileId) + "-" + safeName;
+
+    const { error } = await supabase.storage
+        .from("game-media")
+        .upload(storagePath, fileRecord.blob, {
+            cacheControl: "3600",
+            upsert: true,
+            contentType:
+                fileRecord.type ||
+                fileRecord.blob.type ||
+                "application/octet-stream"
+        });
+
+    if (error) {
+        throw error;
+    }
+
+    const { data } = supabase.storage
+        .from("game-media")
+        .getPublicUrl(storagePath);
+
+    return {
+        url: data.publicUrl,
+        path: storagePath
+    };
+}
+
+
+// MIGRATE EXISTING GAMES TO SUPABASE
+async function migrateGamesToSupabase() {
+
+    const button = document.getElementById("migrate-games-btn");
+    const status = document.getElementById("migration-status");
+
+    const games = getGames();
+
+    if (games.length === 0) {
+        status.textContent = "No games found to migrate.";
+        return;
+    }
+
+    if (!confirm("Start migrating " + games.length + " games to Supabase?")) {
+        return;
+    }
+
+    button.disabled = true;
+
+    try {
+
+        let completed = 0;
+
+        for (const game of games) {
+
+            status.textContent =
+                "Migrating " + game.name + "...";
+
+            // Upload main image if not already available
+            if (game.imageFileId && !game.image) {
+                const uploaded = await uploadLocalFile(
+                    game.imageFileId,
+                    "games/" + game.id + "/main"
+                );
+
+                game.image = uploaded.url;
+            }
+
+            // Upload screenshots if URLs are not already available
+            if (
+                (!Array.isArray(game.screenshots) ||
+                game.screenshots.length === 0) &&
+                Array.isArray(game.screenshotFileIds)
+            ) {
+                game.screenshots = [];
+
+                for (const fileId of game.screenshotFileIds) {
+                    const uploaded = await uploadLocalFile(
+                        fileId,
+                        "games/" + game.id + "/screenshots"
+                    );
+
+                    game.screenshots.push(uploaded.url);
+                }
+            }
+
+            
+// Upload gameplay video if it is below 50 MB
+if (game.videoFileId && !game.video) {
+
+    const videoFile = await getFile(game.videoFileId);
+
+    if (videoFile) {
+
+        const videoSizeMB =
+            videoFile.blob.size / (1024 * 1024);
+
+        if (videoSizeMB < 50) {
+
+            const uploaded = await uploadLocalFile(
+                game.videoFileId,
+                "games/" + game.id + "/videos"
+            );
+
+            game.video = uploaded.url;
+
+        } else {
+
+            console.warn(
+                game.name + " video skipped: " +
+                videoSizeMB.toFixed(2) + " MB"
+            );
+
+        }
+    }
+}
+
+            // Save the game information
+            const gameData = {
+                legacy_id: String(game.id),
+                title: game.name,
+                platform: game.platform,
+                category: game.category || null,
+                description: game.description || null,
+                developer: game.developer || null,
+                release_date: game.releaseDate || null,
+                game_size: game.size || null,
+                game_type: game.type || "free",
+                price: Number(game.price) || 0,
+                image_url: game.image || null,
+                download_url: game.download || null,
+                specs: game.specs || null,
+                video_url: game.video || null
+            };
+
+            const { data, error } = await supabase
+                .from("games")
+                .upsert(gameData, {
+                    onConflict: "legacy_id"
+                })
+                .select("id")
+                .single();
+
+            if (error) throw error;
+
+            // Replace screenshots for this game
+            const { error: deleteError } = await supabase
+                .from("game_screenshots")
+                .delete()
+                .eq("game_id", data.id);
+
+            if (deleteError) throw deleteError;
+
+            // Save screenshot URLs
+            if (game.screenshots && game.screenshots.length > 0) {
+
+                const screenshotRows = game.screenshots.map(url => ({
+                    game_id: data.id,
+                    image_url: url
+                }));
+
+                const { error: screenshotError } = await supabase
+                    .from("game_screenshots")
+                    .insert(screenshotRows);
+
+                if (screenshotError) throw screenshotError;
+            }
+
+            // Preserve uploaded URLs in local backup
+            saveGames(games);
+
+            completed++;
+
+            status.textContent =
+                completed + " of " + games.length + " games migrated.";
+        }
+
+        status.textContent =
+            "Success! All " + completed + " games migrated to Supabase.";
+
+        alert("KD Games migration completed successfully!");
+
+    } catch (error) {
+
+        console.error("Migration error:", error);
+
+        status.textContent =
+            "Migration stopped: " + error.message;
+
+        alert("Migration error: " + error.message);
+
+    } finally {
+
+        button.disabled = false;
+    }
+}
+
+// CONNECT MIGRATION BUTTON
+document.getElementById("migrate-games-btn")
+    .addEventListener("click", migrateGamesToSupabase);
+
+
+// LOAD GAMES
+function getGames() {
+    try {
+        const games = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+
+        return Array.isArray(games) ? games : [];
+
+    } catch (error) {
+        console.error("Unable to load games:", error);
+        return [];
+    }
+}
+
+// SAVE GAMES
+function saveGames(games) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+}
+
+// DISPLAY GAMES
+function renderGames() {
+    const games = getGames();
+
+    document.getElementById("total-games").textContent =
+        games.length;
+
+    document.getElementById("pc-games").textContent =
+        games.filter(g => g.platform === "pc").length;
+
+    document.getElementById("android-games").textContent =
+        games.filter(g => g.platform === "android").length;
+
+    gamesList.innerHTML = "";
+
+    document.getElementById("empty-message").style.display =
+        games.length ? "none" : "block";
+
+    games.forEach(game => {
+        const row = document.createElement("tr");
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = game.name;
+
+        const platformCell = document.createElement("td");
+        platformCell.textContent =
+            (game.platform || "").toUpperCase();
+
+        const actionsCell = document.createElement("td");
+
+        const edit = document.createElement("button");
+        edit.textContent = "Edit";
+        edit.className = "edit-btn";
+        edit.addEventListener("click", () => editGame(game.id));
+
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.className = "delete-btn";
+        remove.addEventListener("click", () => deleteGame(game.id));
+
+        actionsCell.append(edit, remove);
+        row.append(nameCell, platformCell, actionsCell);
+
+        gamesList.appendChild(row);
+    });
+    renderReviews();
+}
+
+
+// DISPLAY AND MANAGE GAME REVIEWS
+function renderReviews() {
+
+    const games = getGames();
+
+    const reviewsList = document.getElementById(
+        "reviews-management-list"
+    );
+
+    const totalReviews = document.getElementById(
+        "total-reviews"
+    );
+
+    const noReviewsMessage = document.getElementById(
+        "no-reviews-message"
+    );
+
+    reviewsList.innerHTML = "";
+
+    let allReviews = [];
+
+    games.forEach(game => {
+
+        const storageKey = "kdGameReviews_" + game.id;
+
+        const reviews = JSON.parse(
+            localStorage.getItem(storageKey) || "[]"
+        );
+
+        reviews.forEach((review, index) => {
+            allReviews.push({
+                gameId: game.id,
+                gameName: game.name,
+                review: review,
+                reviewIndex: index
+            });
+        });
+    });
+
+    renderRecentReviews(allReviews);
+    totalReviews.textContent = allReviews.length;
+
+    noReviewsMessage.style.display =
+        allReviews.length ? "none" : "block";
+
+    const searchText = document.getElementById("review-search")
+    .value.toLowerCase().trim();
+
+const selectedRating = document.getElementById("review-rating-filter")
+    .value;
+
+const filteredReviews = allReviews.filter(item => {
+
+    const matchesSearch =
+        item.gameName.toLowerCase().includes(searchText) ||
+        item.review.name.toLowerCase().includes(searchText);
+
+    const matchesRating =
+        selectedRating === "all" ||
+        Number(item.review.rating) === Number(selectedRating);
+
+    return matchesSearch && matchesRating;
+});
+
+noReviewsMessage.style.display =
+    filteredReviews.length ? "none" : "block";
+
+noReviewsMessage.textContent = allReviews.length
+    ? "No reviews match your search."
+    : "No reviews submitted yet.";
+
+filteredReviews.forEach(item => {
+
+        const row = document.createElement("tr");
+
+        const gameCell = document.createElement("td");
+        gameCell.textContent = item.gameName;
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = item.review.name;
+
+        const ratingCell = document.createElement("td");
+        ratingCell.textContent =
+            "⭐".repeat(Number(item.review.rating));
+
+        const commentCell = document.createElement("td");
+        commentCell.textContent = item.review.comment;
+
+        const dateCell = document.createElement("td");
+        dateCell.textContent = item.review.date || "";
+
+        const actionCell = document.createElement("td");
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "delete-btn";
+
+        deleteButton.addEventListener("click", () => {
+
+            if (!confirm("Are you sure you want to delete this review?")) {
+                return;
+            }
+
+            const storageKey =
+                "kdGameReviews_" + item.gameId;
+
+            const reviews = JSON.parse(
+                localStorage.getItem(storageKey) || "[]"
+            );
+
+            reviews.splice(item.reviewIndex, 1);
+
+            localStorage.setItem(
+                storageKey,
+                JSON.stringify(reviews)
+            );
+
+            renderReviews();
+
+        });
+
+        actionCell.appendChild(deleteButton);
+
+        row.append(
+            gameCell,
+            nameCell,
+            ratingCell,
+            commentCell,
+            dateCell,
+            actionCell
+        );
+
+        reviewsList.appendChild(row);
+    });
+    renderAnalytics();
+}
+
+// KD GAMES DASHBOARD ANALYTICS
+function renderAnalytics() {
+
+    const games = getGames();
+
+    let totalReviews = 0;
+    let totalRating = 0;
+
+    let mostReviewedGame = "None";
+    let highestRatedGame = "None";
+
+    let highestReviewCount = 0;
+    let highestAverage = 0;
+
+    games.forEach(game => {
+
+        const storageKey = "kdGameReviews_" + game.id;
+
+        const reviews = JSON.parse(
+            localStorage.getItem(storageKey) || "[]"
+        );
+
+        const count = reviews.length;
+
+        const ratingTotal = reviews.reduce(
+            (sum, review) => sum + Number(review.rating), 0
+        );
+
+        const average = count ? ratingTotal / count : 0;
+
+        totalReviews += count;
+        totalRating += ratingTotal;
+
+        if (count > highestReviewCount) {
+            highestReviewCount = count;
+            mostReviewedGame = game.name;
+        }
+
+        if (count > 0 && average > highestAverage) {
+            highestAverage = average;
+            highestRatedGame = game.name;
+        }
+    });
+
+    const overallAverage = totalReviews
+        ? (totalRating / totalReviews).toFixed(1)
+        : "0.0";
+
+    document.getElementById("analytics-total-reviews")
+        .textContent = totalReviews;
+
+    document.getElementById("analytics-average-rating")
+        .textContent = overallAverage + " ⭐";
+
+    document.getElementById("analytics-most-reviewed")
+        .textContent = mostReviewedGame;
+
+    document.getElementById("analytics-highest-rated")
+        .textContent = highestRatedGame;
+}
+// DISPLAY THE FIVE NEWEST REVIEWS
+function renderRecentReviews(allReviews) {
+
+    const container = document.getElementById(
+        "recent-reviews-list"
+    );
+
+    container.replaceChildren();
+
+    const recentReviews = [...allReviews]
+        .sort((a, b) =>
+            (Number(b.review.submittedAt) || 0) -
+            (Number(a.review.submittedAt) || 0)
+        )
+        .slice(0, 5);
+
+    if (recentReviews.length === 0) {
+        container.textContent = "No recent reviews yet.";
+        return;
+    }
+
+    recentReviews.forEach(item => {
+
+        const card = document.createElement("div");
+        card.className = "review-card";
+
+        const game = document.createElement("h3");
+        game.textContent = item.gameName;
+
+        const reviewer = document.createElement("p");
+        reviewer.textContent = "Reviewer: " + item.review.name;
+
+        const rating = document.createElement("p");
+        rating.textContent =
+            "⭐".repeat(Number(item.review.rating));
+
+        const comment = document.createElement("p");
+        comment.textContent = item.review.comment;
+
+        const date = document.createElement("small");
+        date.textContent = item.review.date || "";
+
+        card.append(game, reviewer, rating, comment, date);
+
+        container.appendChild(card);
+    });
+}
+
+
+// REVIEW SEARCH AND RATING FILTERS
+
+document.getElementById("review-search")
+    .addEventListener("input", renderReviews);
+
+document.getElementById("review-rating-filter")
+    .addEventListener("change", renderReviews);
+
+// ==================================
+// KD GAMES CATEGORY MANAGEMENT
+// ==================================
+
+const CATEGORY_STORAGE_KEY = "kdGamesCategories";
+
+// LOAD CATEGORIES
+function getCategories() {
+    try {
+        const categories = JSON.parse(
+            localStorage.getItem(CATEGORY_STORAGE_KEY) || "[]"
+        );
+
+        return Array.isArray(categories) ? categories : [];
+
+    } catch (error) {
+        return [];
+    }
+}
+
+// SAVE CATEGORIES
+function saveCategories(categories) {
+    localStorage.setItem(
+        CATEGORY_STORAGE_KEY,
+        JSON.stringify(categories)
+    );
+}
+
+// INITIALIZE CATEGORIES
+function initializeCategories() {
+
+    const defaultCategories = [
+        "Action",
+        "Adventure",
+        "Racing",
+        "Sports",
+        "Open World",
+        "Strategy",
+        "Shooting",
+        "Simulation"
+    ];
+
+    const existingCategories = getCategories();
+
+    const gameCategories = getGames()
+        .map(game => game.category)
+        .filter(Boolean);
+
+    const allCategories = [
+        ...defaultCategories,
+        ...existingCategories,
+        ...gameCategories
+    ];
+
+    const uniqueCategories = [];
+
+    allCategories.forEach(category => {
+        const name = String(category).trim();
+
+        if (
+            name &&
+            !uniqueCategories.some(
+                item => item.toLowerCase() === name.toLowerCase()
+            )
+        ) {
+            uniqueCategories.push(name);
+        }
+    });
+
+    saveCategories(uniqueCategories);
+}
+
+// FILL GAME CATEGORY DROPDOWN
+function renderCategoryOptions() {
+
+    const select = document.getElementById("game-category");
+    const currentValue = select.value;
+
+    select.innerHTML = `
+        <option value="">Select a category</option>
+    `;
+
+    getCategories().forEach(category => {
+
+        const option = document.createElement("option");
+
+        option.value = category;
+        option.textContent = category;
+
+        select.appendChild(option);
+    });
+
+    if (getCategories().includes(currentValue)) {
+        select.value = currentValue;
+    }
+}
+
+// DISPLAY CATEGORIES IN ADMIN DASHBOARD
+function renderCategories() {
+
+    const container = document.getElementById("categories-list");
+
+    container.innerHTML = "";
+
+    const categories = getCategories();
+
+    if (categories.length === 0) {
+        container.textContent = "No categories available yet.";
+        renderCategoryOptions();
+        return;
+    }
+
+    categories.forEach(category => {
+
+        const item = document.createElement("div");
+
+        item.style.display = "flex";
+        item.style.justifyContent = "space-between";
+        item.style.alignItems = "center";
+        item.style.padding = "12px";
+        item.style.margin = "8px 0";
+        item.style.background = "#080810";
+        item.style.border = "1px solid #39304e";
+        item.style.borderRadius = "6px";
+
+        const name = document.createElement("span");
+        name.textContent = category;
+
+        const deleteButton = document.createElement("button");
+
+        deleteButton.textContent = "Delete";
+        deleteButton.style.background = "#dc2626";
+
+        deleteButton.addEventListener("click", () => {
+
+            const games = getGames();
+
+            const isUsed = games.some(
+                game =>
+                    (game.category || "").toLowerCase() ===
+                    category.toLowerCase()
+            );
+
+            if (isUsed) {
+                alert(
+                    "This category is being used by a game. " +
+                    "Change that game's category before deleting it."
+                );
+                return;
+            }
+
+            if (!confirm(`Delete the "${category}" category?`)) {
+                return;
+            }
+
+            const updatedCategories = getCategories().filter(
+                item => item.toLowerCase() !== category.toLowerCase()
+            );
+
+            saveCategories(updatedCategories);
+
+            renderCategories();
+
+            alert("Category deleted successfully!");
+        });
+
+        item.append(name, deleteButton);
+
+        container.appendChild(item);
+    });
+
+    renderCategoryOptions();
+}
+
+// ADD NEW CATEGORY
+document.getElementById("add-category-btn")
+    .addEventListener("click", () => {
+
+        const input = document.getElementById("new-category-name");
+
+        const category = input.value.trim();
+
+        if (!category) {
+            alert("Please enter a category name.");
+            return;
+        }
+
+        const categories = getCategories();
+
+        const alreadyExists = categories.some(
+            item => item.toLowerCase() === category.toLowerCase()
+        );
+
+        if (alreadyExists) {
+            alert("This category already exists.");
+            return;
+        }
+
+        categories.push(category);
+
+        saveCategories(categories);
+
+        input.value = "";
+
+        renderCategories();
+
+        alert("Category added successfully!");
+    });
+
+// INITIALIZE AND DISPLAY CATEGORIES
+initializeCategories();
+renderCategories();
+
+
+async function saveGameToSupabase(game) {
+
+    // UPLOAD MAIN IMAGE
+    let imageURL = game.image || "";
+
+    if (game.imageFileId) {
+        const uploaded = await uploadLocalFile(
+            game.imageFileId,
+            "games/" + game.id + "/main"
+        );
+
+        imageURL = uploaded.url;
+    }
+
+    // UPLOAD SCREENSHOTS
+    let screenshotURLs = game.screenshots || [];
+
+    if (game.screenshotFileIds?.length) {
+        screenshotURLs = [];
+
+        for (const fileId of game.screenshotFileIds) {
+            const uploaded = await uploadLocalFile(
+                fileId,
+                "games/" + game.id + "/screenshots"
+            );
+
+            screenshotURLs.push(uploaded.url);
+        }
+    }
+
+    // UPLOAD GAMEPLAY VIDEO
+    let videoURL = game.video || "";
+
+    if (game.videoFileId) {
+        const uploaded = await uploadLocalFile(
+            game.videoFileId,
+            "games/" + game.id + "/videos"
+        );
+
+        videoURL = uploaded.url;
+    }
+
+    // SAVE GAME DETAILS
+    const { data, error } = await supabase
+        .from("games")
+        .upsert({
+            legacy_id: game.id,
+            title: game.name,
+            platform: game.platform,
+            category: game.category,
+            description: game.description,
+            developer: game.developer,
+            release_date: game.releaseDate || null,
+            game_size: game.size,
+            game_type: game.type,
+            price: game.price,
+            image_url: imageURL,
+            download_url: game.download,
+            specs: game.specs,
+            video_url: videoURL
+        }, {
+            onConflict: "legacy_id"
+        })
+        .select()
+        .single();
+
+    if (error) throw error;
+
+    // REPLACE SCREENSHOTS IN DATABASE
+    const { error: deleteError } = await supabase
+        .from("game_screenshots")
+        .delete()
+        .eq("game_id", data.id);
+
+    if (deleteError) throw deleteError;
+
+    if (screenshotURLs.length > 0) {
+
+        const screenshotRows = screenshotURLs.map(url => ({
+            game_id: data.id,
+            image_url: url
+        }));
+
+        const { error: screenshotError } = await supabase
+            .from("game_screenshots")
+            .insert(screenshotRows);
+
+        if (screenshotError) throw screenshotError;
+    }
+
+    // KEEP ONLINE URLS IN LOCAL BACKUP
+    game.image = imageURL;
+    game.video = videoURL;
+    game.screenshots = screenshotURLs;
+}
+
+// ADD OR UPDATE GAME
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const saveButton = document.getElementById("save-btn");
+    saveButton.disabled = true;
+
+    try {
+        const games = getGames();
+
+        const editId = document.getElementById("edit-id").value;
+        const existingGame = games.find(g => g.id === editId);
+
+        const id = editId || String(Date.now());
+
+        const imageInput = document.getElementById("game-image");
+        const screenshotsInput =
+            document.getElementById("game-screenshots");
+            const selectedScreenshots =
+    Array.from(screenshotsInput.files);
+        const videoInput = document.getElementById("game-video");
+        // REQUIRE AT LEAST 3 SCREENSHOTS
+
+const existingScreenshotCount =
+    (existingGame?.screenshotFileIds || []).length +
+    (existingGame?.screenshots || []).length;
+
+const finalScreenshotCount =
+    selectedScreenshots.length > 0
+        ? selectedScreenshots.length
+        : existingScreenshotCount;
+
+if (finalScreenshotCount < 3) {
+    alert("Please select at least 3 screenshots for this game.");
+    return;
+}
+
+        const game = {
+            ...(existingGame || {}),
+
+            id: id,
+
+            name: document.getElementById("game-name").value.trim(),
+
+            platform:
+                document.getElementById("game-platform").value,
+
+            type:
+                document.getElementById("game-type").value,
+
+            price:
+                Number(document.getElementById("game-price").value) || 0,
+
+            category:
+                document.getElementById("game-category").value.trim(),
+
+            description:
+                document.getElementById("game-description").value.trim(),
+
+            developer:
+                document.getElementById("game-developer").value.trim(),
+
+            releaseDate:
+                document.getElementById("game-release").value,
+
+            size:
+                document.getElementById("game-size").value.trim(),
+
+            specs:
+                document.getElementById("game-specs").value.trim(),
+
+            download:
+                document.getElementById("game-download").value.trim()
+        };
+
+        if (game.type === "paid" && game.price <= 0) {
+            alert("Please enter a valid price for a paid game.");
+            return;
+        }
+
+// MAIN IMAGE
+if (imageInput.files.length > 0) {
+    const image = imageInput.files[0];
+
+    if (!image.type.startsWith("image/")) {
+        throw new Error("Please select a valid image.");
+    }
+
+    const fileId = id + ":image";
+
+    await saveFile(fileId, image);
+
+    game.imageFileId = fileId;
+}
+        // ADDITIONAL SCREENSHOTS
+        if (screenshotsInput.files.length > 0) {
+
+            if (selectedScreenshots.some(
+                file => !file.type.startsWith("image/")
+            )) {
+                throw new Error(
+                    "All additional screenshots must be images."
+                );
+            }
+
+            // Remove previous uploaded screenshots
+            if (existingGame &&
+                Array.isArray(existingGame.screenshotFileIds)) {
+
+                for (const oldId of existingGame.screenshotFileIds) {
+                    await deleteFile(oldId);
+                }
+            }
+
+            const screenshotIds = [];
+
+            for (let i = 0; i < selectedScreenshots.length; i++) {
+                const file = selectedScreenshots[i];
+
+                const fileId =
+                    id + ":screenshot:" + Date.now() + ":" + i;
+
+                await saveFile(fileId, file);
+
+                screenshotIds.push(fileId);
+            }
+
+            game.screenshotFileIds = screenshotIds;
+        }
+
+        // GAMEPLAY VIDEO
+        if (videoInput.files.length > 0) {
+            const video = videoInput.files[0];
+
+            if (!video.type.startsWith("video/")) {
+                throw new Error("Please select a valid video.");
+            }
+
+            const fileId = id + ":video";
+
+            await saveFile(fileId, video);
+
+            game.videoFileId = fileId;
+        }
+
+        if (editId) {
+            const index = games.findIndex(g => g.id === editId);
+
+            if (index !== -1) {
+                games[index] = game;
+            }
+        } else {
+            games.push(game);
+        }
+
+       await saveGameToSupabase(game);
+
+saveGames(games);
+
+        form.reset();
+        resetForm();
+        renderGames();
+
+        alert(
+            editId
+                ? "Game updated successfully!"
+                : "Game added successfully!"
+        );
+
+    } catch (error) {
+        console.error(error);
+
+        alert(
+            "Unable to save game: " +
+            (error.message || "Browser storage may be full.")
+        );
+
+    } finally {
+        saveButton.disabled = false;
+    }
+});
+
+// EDIT GAME
+// DISPLAY EXISTING SCREENSHOTS IN ADMIN
+async function showExistingScreenshots(game) {
+    const container = document.getElementById("existing-screenshots");
+    container.innerHTML = "";
+
+    if (!game.screenshotFileIds) return;
+
+    const db = await openFileDB();
+
+    for (const fileId of game.screenshotFileIds) {
+        const transaction = db.transaction(STORE_NAME, "readonly");
+        const request = transaction.objectStore(STORE_NAME).get(fileId);
+
+        request.onsuccess = () => {
+            if (!request.result) return;
+
+            const wrapper = document.createElement("div");
+            wrapper.style.position = "relative";
+
+            const img = document.createElement("img");
+            img.src = URL.createObjectURL(request.result.blob);
+            img.style.width = "100px";
+            img.style.height = "80px";
+            img.style.objectFit = "cover";
+            img.style.borderRadius = "8px";
+
+            const remove = document.createElement("button");
+            remove.textContent = "✕";
+            remove.style.position = "absolute";
+            remove.style.top = "2px";
+            remove.style.right = "2px";
+            remove.style.background = "red";
+            remove.style.padding = "4px 8px";
+
+            remove.addEventListener("click", async () => {
+                if (!confirm("Delete this screenshot?")) return;
+
+                await deleteFile(fileId);
+
+                const games = getGames();
+                const index = games.findIndex(g => g.id === game.id);
+
+                if (index !== -1) {
+                    games[index].screenshotFileIds =
+                        games[index].screenshotFileIds.filter(
+                            item => item !== fileId
+                        );
+
+                    saveGames(games);
+                }
+
+                wrapper.remove();
+            });
+
+            wrapper.appendChild(img);
+            wrapper.appendChild(remove);
+            container.appendChild(wrapper);
+        };
+    }
+
+    db.close();
+}
+// DISPLAY AND DELETE EXISTING MAIN IMAGE
+async function showExistingMainImage(game) {
+    const container = document.getElementById("existing-main-image");
+    container.innerHTML = "";
+
+    if (!game.imageFileId && !game.image) return;
+
+    let imageURL = game.image || "";
+    let db;
+
+    if (game.imageFileId) {
+        db = await openFileDB();
+
+        const transaction = db.transaction(STORE_NAME, "readonly");
+        const request = transaction.objectStore(STORE_NAME).get(game.imageFileId);
+
+        request.onsuccess = () => {
+            if (request.result) {
+                imageURL = URL.createObjectURL(request.result.blob);
+                displayMainImage(imageURL, game, container);
+            }
+            db.close();
+        };
+
+        request.onerror = () => {
+            db.close();
+            console.error("Unable to load main picture.");
+        };
+
+        return;
+    }
+
+    displayMainImage(imageURL, game, container);
+}
+
+function displayMainImage(imageURL, game, container) {
+    const img = document.createElement("img");
+    img.src = imageURL;
+    img.style.width = "150px";
+    img.style.height = "110px";
+    img.style.objectFit = "cover";
+    img.style.borderRadius = "8px";
+
+    const remove = document.createElement("button");
+    remove.textContent = "Delete Main Picture";
+    remove.style.background = "red";
+    remove.style.marginLeft = "10px";
+
+    remove.addEventListener("click", async () => {
+        if (!confirm("Delete this main picture?")) return;
+
+        if (game.imageFileId) {
+            await deleteFile(game.imageFileId);
+        }
+
+        const games = getGames();
+        const index = games.findIndex(g => g.id === game.id);
+
+        if (index !== -1) {
+            delete games[index].imageFileId;
+            games[index].image = "";
+            saveGames(games);
+        }
+
+        container.innerHTML = "";
+    });
+
+    container.appendChild(img);
+    container.appendChild(remove);
+}
+// DISPLAY AND DELETE EXISTING GAMEPLAY VIDEO
+async function showExistingGameVideo(game) {
+    const container = document.getElementById("existing-game-video");
+    container.innerHTML = "";
+
+    if (!game.videoFileId && !game.video) return;
+
+    let videoURL = game.video || "";
+
+    if (game.videoFileId) {
+        const db = await openFileDB();
+        const transaction = db.transaction(STORE_NAME, "readonly");
+        const request = transaction.objectStore(STORE_NAME).get(game.videoFileId);
+
+        request.onsuccess = () => {
+            if (request.result) {
+                videoURL = URL.createObjectURL(request.result.blob);
+                displayGameVideo(videoURL, game, container);
+            }
+            db.close();
+        };
+
+        request.onerror = () => {
+            db.close();
+            console.error("Unable to load gameplay video.");
+        };
+
+        return;
+    }
+
+    displayGameVideo(videoURL, game, container);
+}
+
+function displayGameVideo(videoURL, game, container) {
+    const video = document.createElement("video");
+    video.src = videoURL;
+    video.controls = true;
+    video.style.width = "250px";
+    video.style.maxWidth = "100%";
+    video.style.display = "block";
+    video.style.marginBottom = "10px";
+
+    const remove = document.createElement("button");
+    remove.textContent = "Delete Gameplay Video";
+    remove.style.background = "red";
+
+    remove.addEventListener("click", async () => {
+        if (!confirm("Delete this gameplay video?")) return;
+
+        if (game.videoFileId) {
+            await deleteFile(game.videoFileId);
+        }
+
+        const games = getGames();
+        const index = games.findIndex(g => g.id === game.id);
+
+        if (index !== -1) {
+            delete games[index].videoFileId;
+            games[index].video = "";
+            saveGames(games);
+        }
+
+        container.innerHTML = "";
+    });
+
+    container.appendChild(video);
+    container.appendChild(remove);
+}
+function editGame(id) {
+    const game = getGames().find(g => g.id === id);
+
+    if (!game) return;
+    showExistingScreenshots(game);
+
+    showExistingMainImage(game);
+
+    showExistingGameVideo(game);
+
+    document.getElementById("edit-id").value = game.id;
+
+    document.getElementById("game-name").value =
+        game.name || "";
+
+    document.getElementById("game-platform").value =
+        game.platform || "pc";
+
+    document.getElementById("game-type").value =
+        game.type || "free";
+
+    document.getElementById("game-price").value =
+        game.price || "";
+
+    document.getElementById("game-category").value =
+        game.category || "";
+
+    document.getElementById("game-description").value =
+        game.description || "";
+
+    document.getElementById("game-developer").value =
+        game.developer || "";
+
+    document.getElementById("game-release").value =
+        game.releaseDate || "";
+
+    document.getElementById("game-size").value =
+        game.size || "";
+
+    document.getElementById("game-specs").value =
+        game.specs || "";
+
+    document.getElementById("game-download").value =
+        game.download || "";
+
+    // File inputs cannot be filled programmatically.
+    // Existing uploaded files are preserved unless replaced.
+
+    document.getElementById("form-heading").textContent =
+        "Edit Game";
+
+    document.getElementById("save-btn").textContent =
+        "Update Game";
+
+    document.getElementById("cancel-btn").style.display =
+        "inline-block";
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+// DELETE GAME
+async function deleteGame(id) {
+    if (!confirm("Are you sure you want to delete this game?")) {
+        return;
+    }
+
+    try {
+        const game = getGames().find(g => g.id === id);
+
+        if (game) {
+            if (game.imageFileId) {
+                await deleteFile(game.imageFileId);
+            }
+
+            if (game.videoFileId) {
+                await deleteFile(game.videoFileId);
+            }
+
+            if (Array.isArray(game.screenshotFileIds)) {
+                for (const fileId of game.screenshotFileIds) {
+                    await deleteFile(fileId);
+                }
+            }
+        }
+
+        // DELETE GAME FROM SUPABASE
+const { error } = await supabase
+    .from("games")
+    .delete()
+    .eq("legacy_id", id);
+
+if (error) {
+    throw error;
+}
+        saveGames(getGames().filter(g => g.id !== id));
+
+        renderGames();
+
+        alert("Game deleted successfully!");
+
+    } catch (error) {
+        alert("Unable to delete game files.");
+        console.error(error);
+    }
+}
+
+// RESET FORM
+function resetForm() {
+    document.getElementById("edit-id").value = "";
+
+    document.getElementById("form-heading").textContent =
+        "Add New Game";
+
+    document.getElementById("save-btn").textContent =
+        "Add Game";
+
+    document.getElementById("cancel-btn").style.display =
+        "none";
+}
+
+document.getElementById("cancel-btn").addEventListener("click", () => {
+    form.reset();
+    resetForm();
+});
+
+renderGames();
+
+// KD GAMES ADMIN LOGIN
+
+const loginForm = document.getElementById("login-form");
+const loginError = document.getElementById("login-error");
+const adminLogin = document.getElementById("admin-login");
+const adminDashboard = document.getElementById("admin-dashboard");
+
+// Your authorized Supabase admin user ID
+const ADMIN_USER_ID = "6a7fd802-d965-4d94-81e8-52e1d1abe912";
+
+// Check whether an admin is already signed in
+async function checkAdminSession() {
+    const { data: { session } } = await supabase.auth.getSession();
+
+    if (session && session.user.id === ADMIN_USER_ID) {
+        adminLogin.hidden = true;
+        adminDashboard.hidden = false;
+    } else {
+        adminLogin.hidden = false;
+        adminDashboard.hidden = true;
+    }
+}
+
+// Handle admin login
+loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    loginError.textContent = "Signing in...";
+
+    const email = document.getElementById("admin-email").value.trim();
+    const password = document.getElementById("admin-password").value;
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        loginError.textContent = error.message;
+        return;
+    }
+
+    if (data.user.id !== ADMIN_USER_ID) {
+        await supabase.auth.signOut();
+        loginError.textContent = "This account is not authorized.";
+        return;
+    }
+
+    loginError.textContent = "";
+    adminLogin.hidden = true;
+    adminDashboard.hidden = false;
+});
+
+// Run the session check when the page opens
+checkAdminSession();
+// Admin logout
+document.getElementById("admin-logout").addEventListener("click", async function() {
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    adminDashboard.hidden = true;
+    adminLogin.hidden = false;
+
+});
+
+</script>
+
+</body>
+</html>

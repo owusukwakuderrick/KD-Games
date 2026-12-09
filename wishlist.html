@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Wishlist - KD Games</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .wishlist-section {
+            padding: 40px 5%;
+        }
+
+        .wishlist-section h1 {
+            color: #c084fc;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        #wishlist-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+        }
+
+        .wishlist-card {
+            background: #17142b;
+            border: 1px solid #49376d;
+            border-radius: 12px;
+            overflow: hidden;
+            padding-bottom: 15px;
+        }
+
+        .wishlist-card img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .wishlist-card h3,
+        .wishlist-card p {
+            color: white;
+            padding: 10px 12px 0;
+        }
+
+        .wishlist-card a,
+        .remove-wishlist {
+            display: block;
+            margin: 12px;
+            padding: 10px;
+            text-align: center;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .wishlist-card a {
+            background: #9333ea;
+            color: white;
+        }
+
+        .remove-wishlist {
+            width: calc(100% - 24px);
+            background: #991b1b;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .empty-wishlist {
+            color: #ccc;
+            text-align: center;
+            grid-column: 1 / -1;
+            padding: 40px 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="logo">KD <span>GAMES</span></div>
+
+    <nav class="navbar">
+        <a href="index.html">Home</a>
+        <a href="games.html">Games</a>
+        <a href="wishlist.html">My Wishlist ❤️</a>
+    </nav>
+</header>
+
+<section class="wishlist-section">
+
+    <h1>❤️ My Game Wishlist</h1>
+
+    <div id="wishlist-container">
+        <p>Loading wishlist...</p>
+    </div>
+
+</section>
+
+<script>
+
+function getWishlist() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem("kdGamesWishlist") || "[]"
+        );
+
+        return Array.isArray(saved) ? saved : [];
+
+    } catch (error) {
+        return [];
+    }
+}
+
+function getGames() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem("kdGamesLibrary") || "[]"
+        );
+
+        return Array.isArray(saved) ? saved : [];
+
+    } catch (error) {
+        return [];
+    }
+}
+
+function loadWishlist() {
+
+    const container =
+        document.getElementById("wishlist-container");
+
+    const wishlist = getWishlist();
+    const games = getGames();
+
+    const savedGames = games.filter(game =>
+        wishlist.includes(game.id)
+    );
+
+    container.replaceChildren();
+
+    if (savedGames.length === 0) {
+
+        const message = document.createElement("p");
+        message.className = "empty-wishlist";
+        message.textContent = "Your wishlist is empty. Explore our Games Library!";
+
+        container.appendChild(message);
+        return;
+    }
+
+    savedGames.forEach(game => {
+
+        const card = document.createElement("div");
+        card.className = "wishlist-card";
+
+        const image = document.createElement("img");
+        image.alt = game.name || "Game image";
+
+        image.onerror = function() {
+            image.remove();
+        };
+
+        const title = document.createElement("h3");
+        title.textContent = game.name;
+
+        const platform = document.createElement("p");
+        platform.textContent =
+            (game.platform || "").toUpperCase() + " Game";
+
+        const details = document.createElement("a");
+        details.href =
+            "game-details.html?id=" + encodeURIComponent(game.id);
+        details.textContent = "View Details";
+
+        const removeButton = document.createElement("button");
+        removeButton.className = "remove-wishlist";
+        removeButton.textContent = "Remove from Wishlist";
+
+        removeButton.addEventListener("click", () => {
+
+            const updated = getWishlist().filter(id => id !== game.id);
+
+            localStorage.setItem(
+                "kdGamesWishlist",
+                JSON.stringify(updated)
+            );
+
+            loadWishlist();
+
+        });
+
+        card.append(title, platform, details, removeButton);
+
+        // LOAD IMAGE FROM INDEXEDDB OR LEGACY URL
+        if (game.imageFileId) {
+
+            const request = indexedDB.open("kdGamesFiles", 1);
+
+            request.onsuccess = function() {
+
+                const db = request.result;
+
+                if (!db.objectStoreNames.contains("files")) {
+                    db.close();
+                    return;
+                }
+
+                const transaction = db.transaction("files", "readonly");
+                const getRequest = transaction
+                    .objectStore("files")
+                    .get(game.imageFileId);
+
+                getRequest.onsuccess = function() {
+
+                    if (getRequest.result?.blob) {
+                        image.src = URL.createObjectURL(
+                            getRequest.result.blob
+                        );
+                        card.prepend(image);
+                    }
+
+                    db.close();
+                };
+
+                getRequest.onerror = () => db.close();
+            };
+
+        } else if (game.image) {
+
+            image.src = game.image;
+            card.prepend(image);
+
+        }
+
+        container.appendChild(card);
+
+    });
+}
+
+loadWishlist();
+
+</script>
+
+</body>
+</html>
