@@ -1,4 +1,5 @@
-
+import { supabase } from "./supabase.js";
+console.log("KD GAMES SCRIPT IS RUNNING");
 // MOBILE MENU
 const menuBtn = document.getElementById("menu-btn");
 const navbar = document.querySelector(".navbar");
@@ -132,99 +133,76 @@ if (homepageGames) {
         }
     }
 
-    async function loadHomepageGames() {
+   
+async function loadHomepageGames() {
 
-        const savedGames = JSON.parse(
-            localStorage.getItem("kdGamesLibrary") || "[]"
-        );
+    homepageGames.replaceChildren();
 
-        homepageGames.replaceChildren();
+    const { data: savedGames, error } = await supabase
+        .from("games")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(6);
 
-        if (!Array.isArray(savedGames) || savedGames.length === 0) {
-            homepageGames.textContent =
-                "No games available yet. Please check back soon.";
-            return;
-        }
-
-        const featuredGames = savedGames.slice(-6).reverse();
-
-        for (const game of featuredGames) {
-
-            const card = document.createElement("div");
-            card.className = "game-card";
-
-            const imageArea = document.createElement("div");
-            imageArea.className = "game-image";
-            imageArea.textContent = "🎮";
-
-            const info = document.createElement("div");
-            info.className = "game-info";
-
-            const title = document.createElement("h3");
-            title.textContent = game.name || "Untitled Game";
-
-            const platform = document.createElement("p");
-            platform.textContent =
-                (game.platform || "Unknown").toUpperCase() + " Game";
-
-            const details = document.createElement("a");
-            details.href =
-                "game-details.html?id=" +
-                encodeURIComponent(game.id);
-
-            details.textContent = "View Details";
-
-            info.append(title, platform, details);
-            card.append(imageArea, info);
-            homepageGames.appendChild(card);
-
-            try {
-                let imageSource = "";
-
-                // Load uploaded picture from IndexedDB
-                if (game.imageFileId) {
-                    const blob = await getHomepageImage(
-                        game.imageFileId
-                    );
-
-                    if (blob) {
-                        imageSource = URL.createObjectURL(blob);
-                        activeHomepageURLs.push(imageSource);
-                    }
-                }
-
-                // Support older image URLs
-                if (!imageSource && game.image) {
-                    imageSource = game.image;
-                }
-
-                if (imageSource) {
-                    const image = document.createElement("img");
-
-                    image.src = imageSource;
-                    image.alt = game.name || "Game image";
-                    image.className = "dynamic-image";
-
-                    image.onerror = () => {
-                        imageArea.replaceChildren();
-                        imageArea.textContent = "🎮";
-                    };
-
-                    image.onload = () => {
-                        imageArea.replaceChildren(image);
-                    };
-                }
-
-            } catch (error) {
-                console.error(
-                    "Unable to load game picture:",
-                    error
-                );
-            }
-        }
+    if (error) {
+        console.error("Unable to load homepage games:", error);
+        homepageGames.textContent = "Unable to load games. Please try again.";
+        return;
     }
 
-    loadHomepageGames();
+    if (!savedGames || savedGames.length === 0) {
+        homepageGames.textContent =
+            "No games available yet. Please check back soon.";
+        return;
+    }
+
+    for (const game of savedGames) {
+
+        const card = document.createElement("div");
+        card.className = "game-card";
+
+        const imageArea = document.createElement("div");
+        imageArea.className = "game-image";
+
+        const info = document.createElement("div");
+        info.className = "game-info";
+
+        const title = document.createElement("h3");
+        title.textContent = game.title || "Untitled Game";
+
+        const platform = document.createElement("p");
+        platform.textContent =
+            (game.platform || "Unknown").toUpperCase() + " Game";
+
+        const details = document.createElement("a");
+        details.href =
+            "game-details.html?id=" +
+            encodeURIComponent(game.id);
+
+        details.textContent = "View Details";
+
+        info.append(title, platform, details);
+        card.append(imageArea, info);
+        homepageGames.appendChild(card);
+
+        if (game.image_url) {
+            const image = document.createElement("img");
+
+            image.src = game.image_url.replace(/%253A/g, "%3A");
+            image.alt = game.title || "Game image";
+            image.className = "dynamic-image";
+
+            image.onerror = () => {
+                imageArea.textContent = "🎮";
+            };
+
+            imageArea.appendChild(image);
+        } else {
+            imageArea.textContent = "🎮";
+        }
+    }
+}
+loadHomepageGames();
 
     window.addEventListener("pagehide", () => {
         activeHomepageURLs.forEach(url => {
