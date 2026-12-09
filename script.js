@@ -176,8 +176,8 @@ async function loadHomepageGames() {
 
         const details = document.createElement("a");
         details.href =
-            "game-details.html?id=" +
-            encodeURIComponent(game.id);
+    "game-details.html?id=" +
+    encodeURIComponent(game.legacy_id || game.id);
 
         details.textContent = "View Details";
 
