@@ -215,35 +215,56 @@ loadHomepageGames();
 // KD GAMES - TOP RATED GAMES
 // ==============================
 
+
 async function loadTopRatedGames() {
 
     const container = document.getElementById("top-rated-container");
 
     if (!container) return;
 
-    const games = JSON.parse(
-        localStorage.getItem("kdGamesLibrary") || "[]"
-    );
+    let games = [];
+
+    try {
+        games = JSON.parse(
+            localStorage.getItem("kdGamesLibrary") || "[]"
+        );
+    } catch (error) {
+        console.error("Unable to load games:", error);
+        return;
+    }
 
     const ratedGames = [];
 
     games.forEach(game => {
 
-        const reviews = JSON.parse(
-            localStorage.getItem("kdGameReviews_" + game.id) || "[]"
+        let reviews = [];
+
+        try {
+            reviews = JSON.parse(
+                localStorage.getItem("kdGameReviews_" + game.id) || "[]"
+            );
+        } catch (error) {
+            reviews = [];
+        }
+
+        if (!Array.isArray(reviews) || reviews.length === 0) return;
+
+        const validReviews = reviews.filter(review =>
+            Number.isFinite(Number(review.rating)) &&
+            Number(review.rating) > 0
         );
 
-        if (reviews.length === 0) return;
+        if (validReviews.length === 0) return;
 
-        const total = reviews.reduce(
+        const total = validReviews.reduce(
             (sum, review) => sum + Number(review.rating),
             0
         );
 
         ratedGames.push({
-            game: game,
-            average: total / reviews.length,
-            count: reviews.length
+            game,
+            average: total / validReviews.length,
+            count: validReviews.length
         });
     });
 
@@ -275,12 +296,17 @@ async function loadTopRatedGames() {
         imageBox.className = "game-image";
 
         const img = document.createElement("img");
-        img.alt = game.name;
+        img.alt = game.name || game.title || "Game image";
+
+        img.onerror = function() {
+            this.style.display = "none";
+            imageBox.textContent = "🎮";
+        };
 
         imageBox.appendChild(img);
 
         const name = document.createElement("h3");
-        name.textContent = game.name;
+        name.textContent = game.name || game.title || "Untitled Game";
 
         const rating = document.createElement("p");
         rating.textContent =
@@ -291,16 +317,22 @@ async function loadTopRatedGames() {
         card.appendChild(link);
         container.appendChild(card);
 
+        // SUPPORT BOTH OLD AND SUPABASE IMAGE FIELDS
+        const imageURL = game.image || game.image_url || "";
+
+        // LOAD IMAGE FROM INDEXEDDB IF AVAILABLE
         if (game.imageFileId) {
 
             try {
                 const request = indexedDB.open("kdGamesFiles", 1);
 
                 request.onsuccess = function() {
+
                     const db = request.result;
 
                     if (!db.objectStoreNames.contains("files")) {
-                        img.src = game.image || "";
+                        db.close();
+                        img.src = imageURL;
                         return;
                     }
 
@@ -309,31 +341,46 @@ async function loadTopRatedGames() {
                     const getRequest = store.get(game.imageFileId);
 
                     getRequest.onsuccess = function() {
-                        if (getRequest.result?.blob) {
-                            img.src = URL.createObjectURL(
-                                getRequest.result.blob
-                            );
+
+                        const file = getRequest.result;
+
+                        if (file && file.blob) {
+
+                            img.src = URL.createObjectURL(file.blob);
+
                         } else {
-                            img.src = game.image || "";
+
+                            img.src = imageURL;
+
                         }
+
+                        db.close();
+                    };
+
+                    getRequest.onerror = function() {
+                        db.close();
+                        img.src = imageURL;
                     };
                 };
 
                 request.onerror = function() {
-                    img.src = game.image || "";
+                    img.src = imageURL;
                 };
 
             } catch (error) {
-                img.src = game.image || "";
+                img.src = imageURL;
             }
 
         } else {
-            img.src = game.image || "";
+
+            img.src = imageURL;
+
         }
     }
 }
 
 loadTopRatedGames();
+
 
 // ==============================
 // KD GAMES - MOST DOWNLOADED
