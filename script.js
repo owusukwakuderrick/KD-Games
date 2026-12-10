@@ -216,166 +216,134 @@ loadHomepageGames();
 // ==============================
 
 
+
 async function loadTopRatedGames() {
 
     const container = document.getElementById("top-rated-container");
 
     if (!container) return;
 
-    let games = [];
-
     try {
-        games = JSON.parse(
-            localStorage.getItem("kdGamesLibrary") || "[]"
-        );
-    } catch (error) {
-        console.error("Unable to load games:", error);
-        return;
-    }
+        const { data: games, error: gamesError } = await supabase
+            .from("games")
+            .select("id, legacy_id, title, image_url")
+            .order("created_at", { ascending: false });
 
-    const ratedGames = [];
+        if (gamesError) throw gamesError;
 
-    games.forEach(game => {
+        const { data: reviews, error: reviewsError } = await supabase
+            .from("game_reviews")
+            .select("game_id, rating");
 
-        let reviews = [];
+        if (reviewsError) throw reviewsError;
 
-        try {
-            reviews = JSON.parse(
-                localStorage.getItem("kdGameReviews_" + game.id) || "[]"
-            );
-        } catch (error) {
-            reviews = [];
-        }
+        const ratings = {};
 
-        if (!Array.isArray(reviews) || reviews.length === 0) return;
+        reviews.forEach(review => {
 
-        const validReviews = reviews.filter(review =>
-            Number.isFinite(Number(review.rating)) &&
-            Number(review.rating) > 0
-        );
+            const id = String(review.game_id);
+            const rating = Number(review.rating);
 
-        if (validReviews.length === 0) return;
+            if (!Number.isFinite(rating) || rating <= 0) return;
 
-        const total = validReviews.reduce(
-            (sum, review) => sum + Number(review.rating),
-            0
-        );
-
-        ratedGames.push({
-            game,
-            average: total / validReviews.length,
-            count: validReviews.length
-        });
-    });
-
-    ratedGames.sort((a, b) =>
-        b.average - a.average || b.count - a.count
-    );
-
-    const topGames = ratedGames.slice(0, 6);
-
-    container.replaceChildren();
-
-    if (topGames.length === 0) {
-        container.textContent = "No rated games yet.";
-        return;
-    }
-
-    for (const item of topGames) {
-
-        const game = item.game;
-
-        const card = document.createElement("div");
-        card.className = "game-card";
-
-        const link = document.createElement("a");
-        link.href = "game-details.html?id=" +
-            encodeURIComponent(game.id);
-
-        const imageBox = document.createElement("div");
-        imageBox.className = "game-image";
-
-        const img = document.createElement("img");
-        img.alt = game.name || game.title || "Game image";
-
-        img.onerror = function() {
-            this.style.display = "none";
-            imageBox.textContent = "🎮";
-        };
-
-        imageBox.appendChild(img);
-
-        const name = document.createElement("h3");
-        name.textContent = game.name || game.title || "Untitled Game";
-
-        const rating = document.createElement("p");
-        rating.textContent =
-            "⭐ " + item.average.toFixed(1) +
-            " / 5 (" + item.count + " reviews)";
-
-        link.append(imageBox, name, rating);
-        card.appendChild(link);
-        container.appendChild(card);
-
-        // SUPPORT BOTH OLD AND SUPABASE IMAGE FIELDS
-        const imageURL = game.image || game.image_url || "";
-
-        // LOAD IMAGE FROM INDEXEDDB IF AVAILABLE
-        if (game.imageFileId) {
-
-            try {
-                const request = indexedDB.open("kdGamesFiles", 1);
-
-                request.onsuccess = function() {
-
-                    const db = request.result;
-
-                    if (!db.objectStoreNames.contains("files")) {
-                        db.close();
-                        img.src = imageURL;
-                        return;
-                    }
-
-                    const transaction = db.transaction("files", "readonly");
-                    const store = transaction.objectStore("files");
-                    const getRequest = store.get(game.imageFileId);
-
-                    getRequest.onsuccess = function() {
-
-                        const file = getRequest.result;
-
-                        if (file && file.blob) {
-
-                            img.src = URL.createObjectURL(file.blob);
-
-                        } else {
-
-                            img.src = imageURL;
-
-                        }
-
-                        db.close();
-                    };
-
-                    getRequest.onerror = function() {
-                        db.close();
-                        img.src = imageURL;
-                    };
-                };
-
-                request.onerror = function() {
-                    img.src = imageURL;
-                };
-
-            } catch (error) {
-                img.src = imageURL;
+            if (!ratings[id]) {
+                ratings[id] = [];
             }
 
-        } else {
+            ratings[id].push(rating);
+        });
 
-            img.src = imageURL;
+        const ratedGames = games
+            .map(game => {
 
+                const gameReviews = ratings[String(game.id)] || [];
+
+                if (gameReviews.length === 0) return null;
+
+                const total = gameReviews.reduce(
+                    (sum, rating) => sum + rating, 0
+                );
+
+                return {
+                    game,
+                    average: total / gameReviews.length,
+                    count: gameReviews.length
+                };
+            })
+            .filter(Boolean);
+
+        ratedGames.sort((a, b) =>
+            b.average - a.average || b.count - a.count
+        );
+
+        const topGames = ratedGames.slice(0, 6);
+
+        container.replaceChildren();
+
+        if (topGames.length === 0) {
+            container.textContent = "No rated games yet.";
+            return;
         }
+
+        topGames.forEach(item => {
+
+            const game = item.game;
+
+            const card = document.createElement("div");
+            card.className = "game-card";
+
+            const link = document.createElement("a");
+
+            link.href = "game-details.html?id=" +
+                encodeURIComponent(game.legacy_id || String(game.id));
+
+            const imageBox = document.createElement("div");
+            imageBox.className = "game-image";
+
+            if (game.image_url) {
+
+                const img = document.createElement("img");
+
+                img.src = game.image_url;
+                img.alt = game.title || "Game image";
+                img.className = "dynamic-image";
+
+                img.onerror = function() {
+                    this.style.display = "none";
+                    imageBox.textContent = "🎮";
+                };
+
+                imageBox.appendChild(img);
+
+            } else {
+
+                imageBox.textContent = "🎮";
+
+            }
+
+            const name = document.createElement("h3");
+            name.textContent = game.title || "Untitled Game";
+
+            const rating = document.createElement("p");
+
+            rating.textContent =
+                "⭐ " + item.average.toFixed(1) +
+                " / 5 (" + item.count + " reviews)";
+
+            link.append(imageBox, name, rating);
+
+            card.appendChild(link);
+            container.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("Top Rated Games error:", error);
+
+        container.textContent =
+            "Unable to load top rated games. Please try again later.";
+
     }
 }
 
