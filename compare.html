@@ -178,10 +178,8 @@ function loadComparison() {
     const games = getGames();
 
     const selectedGames = selectedIds
-    .map(id => games.find(
-        game => String(game.id) === String(id)
-    ))
-    .filter(Boolean);
+        .map(id => games.find(game => game.id === id))
+        .filter(Boolean);
 
     container.replaceChildren();
 
