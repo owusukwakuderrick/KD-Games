@@ -161,9 +161,6 @@
 
     <h2>Available Games</h2>
 
-    <p class="library-info" id="game-count">
-        Loading games...
-    </p>
     <!-- GAME SORTING -->
 <div class="sorting-container">
 
@@ -211,9 +208,6 @@ const searchInput =
 
 const searchButton =
     document.getElementById("library-search-btn");
-
-const gameCount =
-    document.getElementById("game-count");
 
 const gameSort =
     document.getElementById("game-sort");
@@ -270,7 +264,6 @@ async function getGames() {
 
     if (error) {
         console.error("Unable to load games:", error);
-        gameCount.textContent = "Unable to load games.";
         return [];
     }
 
@@ -594,9 +587,6 @@ if (sortMode === "recent") {
 }
 
     gamesContainer.replaceChildren();
-
-    gameCount.textContent =
-        filteredGames.length + " game(s) found";
 
     if (filteredGames.length === 0) {
 
