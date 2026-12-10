@@ -549,7 +549,7 @@ async function uploadLocalFile(fileId, folder) {
         .replace(/[^a-zA-Z0-9._-]/g, "_");
 
     const storagePath =
-        folder + "/" + encodeURIComponent(fileId) + "-" + safeName;
+        folder + "/" + String(fileId).replace(/[^a-zA-Z0-9._-]/g, "_") + "-" + safeName;
 
     const { error } = await supabase.storage
         .from("game-media")
