@@ -503,7 +503,7 @@
 
 </footer>
 
-<script src="script.js"></script>
+<script type="module" src="script.js"></script>
 
 
 <script type="module">
@@ -1153,6 +1153,18 @@ function setupGameReviews() {
 
     displayReviews();
 }
+// START GAME DETAILS PAGE
+loadGameDetails().catch(error => {
+    console.error("Game details loading failed:", error);
+
+    container.innerHTML = `
+        <div class="not-found">
+            <h2>Unable to Load Game</h2>
+            <p>Please refresh the page and try again.</p>
+            <a href="games.html">Return to Games Library</a>
+        </div>
+    `;
+});
 </script>
 
 </body>
