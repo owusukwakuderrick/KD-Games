@@ -1006,57 +1006,76 @@ if (screenshotCount > 0) {
 }
 
 
+
 // GAME RATINGS AND REVIEWS
 function setupGameReviews() {
-
-    const storageKey = "kdGameReviews_" + game.id;
-    console.log("GAME DETAILS REVIEW KEY:", storageKey);
-    console.log("GAME DETAILS GAME ID:", game.id);
 
     const form = document.getElementById("review-form");
     const reviewsList = document.getElementById("reviews-list");
     const averageRating = document.getElementById("average-rating");
 
-    function displayReviews() {
+    // This must be the numeric Supabase games.id
+    const databaseGameId = Number(game.databaseId);
 
-        const reviews = JSON.parse(
-            localStorage.getItem(storageKey) || "[]"
-        );
+    if (!Number.isInteger(databaseGameId) || databaseGameId <= 0) {
+        console.error("Invalid Supabase game ID:", game.databaseId);
+        reviewsList.textContent = "Unable to load reviews for this game.";
+        return;
+    }
+
+    // DISPLAY REVIEWS FROM SUPABASE
+    async function displayReviews() {
+
+        reviewsList.textContent = "Loading reviews...";
+
+        const { data: reviews, error } = await supabase
+            .from("game_reviews")
+            .select("reviewer_name, rating, comment, created_at")
+            .eq("game_id", databaseGameId)
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            console.error("Unable to load reviews:", error);
+            reviewsList.textContent = "Unable to load reviews.";
+            return;
+        }
 
         reviewsList.replaceChildren();
 
-        if (reviews.length === 0) {
+        if (!reviews || reviews.length === 0) {
             reviewsList.textContent =
                 "No reviews yet. Be the first to review this game!";
         }
 
         let totalRating = 0;
 
-        reviews.forEach(review => {
+        (reviews || []).forEach(review => {
 
-            totalRating += Number(review.rating);
+            const rating = Number(review.rating);
+            totalRating += rating;
 
             const card = document.createElement("div");
             card.className = "review-card";
 
             const name = document.createElement("h4");
-            name.textContent = review.name;
+            name.textContent = review.reviewer_name;
 
             const stars = document.createElement("p");
-            stars.textContent =
-                "⭐".repeat(Number(review.rating));
+            stars.textContent = "⭐".repeat(rating);
 
             const comment = document.createElement("p");
             comment.textContent = review.comment;
 
             const date = document.createElement("small");
-            date.textContent = review.date;
+            date.textContent = review.created_at
+                ? new Date(review.created_at).toLocaleDateString()
+                : "";
 
             card.append(name, stars, comment, date);
             reviewsList.appendChild(card);
         });
 
-        const average = reviews.length
+        const average = reviews && reviews.length
             ? (totalRating / reviews.length).toFixed(1)
             : "0.0";
 
@@ -1067,12 +1086,14 @@ function setupGameReviews() {
 
         const count = document.createElement("p");
         count.textContent =
-            reviews.length + (reviews.length === 1 ? " Review" : " Reviews");
+            (reviews ? reviews.length : 0) +
+            ((reviews && reviews.length === 1) ? " Review" : " Reviews");
 
         averageRating.append(heading, count);
     }
 
-    form.addEventListener("submit", function(event) {
+    // SUBMIT NEW REVIEW TO SUPABASE
+    form.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
@@ -1086,35 +1107,52 @@ function setupGameReviews() {
         const comment = document.getElementById("review-comment")
             .value.trim();
 
-        if (!name || !rating || !comment) {
+        if (!name || !Number.isInteger(rating) ||
+            rating < 1 || rating > 5 || !comment) {
             alert("Please complete all review fields.");
             return;
         }
 
-        const reviews = JSON.parse(
-            localStorage.getItem(storageKey) || "[]"
-        );
+        const submitButton = form.querySelector('[type="submit"]');
 
-        reviews.unshift({
-            name: name,
-            rating: rating,
-            comment: comment,
-            date: new Date().toLocaleDateString(),
-            submittedAt: Date.now()
-        });
+        if (submitButton) submitButton.disabled = true;
 
-        localStorage.setItem(storageKey, JSON.stringify(reviews));
+        try {
 
-        form.reset();
-        displayReviews();
+            const { error } = await supabase
+                .from("game_reviews")
+                .insert({
+                    game_id: databaseGameId,
+                    reviewer_name: name,
+                    rating: rating,
+                    comment: comment
+                });
 
-        alert("Thank you! Your review has been submitted.");
+            if (error) throw error;
+
+            form.reset();
+
+            await displayReviews();
+
+            alert("Thank you! Your review has been submitted.");
+
+        } catch (error) {
+
+            console.error("Review submission error:", error);
+
+            alert(
+                "Your review could not be submitted. Please try again."
+            );
+
+        } finally {
+
+            if (submitButton) submitButton.disabled = false;
+
+        }
     });
 
     displayReviews();
 }
-
-loadGameDetails();
 </script>
 
 </body>
