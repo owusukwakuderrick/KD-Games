@@ -994,65 +994,106 @@ async function renderReviews() {
 }
 
 // KD GAMES DASHBOARD ANALYTICS
-function renderAnalytics() {
 
-    const games = getGames();
+async function renderAnalytics() {
+    try {
+        // Get games directly from Supabase
+        const { data: games, error: gamesError } = await supabase
+            .from("games")
+            .select("id, title");
 
-    let totalReviews = 0;
-    let totalRating = 0;
+        if (gamesError) throw gamesError;
 
-    let mostReviewedGame = "None";
-    let highestRatedGame = "None";
+        // Get reviews directly from Supabase
+        const { data: reviews, error: reviewsError } = await supabase
+            .from("game_reviews")
+            .select("game_id, rating");
 
-    let highestReviewCount = 0;
-    let highestAverage = 0;
+        if (reviewsError) throw reviewsError;
 
-    games.forEach(game => {
+        const ratingsByGame = {};
 
-        const storageKey = "kdGameReviews_" + game.id;
+        let totalReviews = 0;
+        let totalRating = 0;
 
-        const reviews = JSON.parse(
-            localStorage.getItem(storageKey) || "[]"
-        );
+        // Calculate ratings for each game
+        reviews.forEach(review => {
+            const rating = Number(review.rating);
+            const gameId = String(review.game_id);
 
-        const count = reviews.length;
+            if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+                return;
+            }
 
-        const ratingTotal = reviews.reduce(
-            (sum, review) => sum + Number(review.rating), 0
-        );
+            if (!ratingsByGame[gameId]) {
+                ratingsByGame[gameId] = {
+                    count: 0,
+                    total: 0,
+                    average: 0
+                };
+            }
 
-        const average = count ? ratingTotal / count : 0;
+            ratingsByGame[gameId].count++;
+            ratingsByGame[gameId].total += rating;
 
-        totalReviews += count;
-        totalRating += ratingTotal;
+            totalReviews++;
+            totalRating += rating;
+        });
 
-        if (count > highestReviewCount) {
-            highestReviewCount = count;
-            mostReviewedGame = game.name;
-        }
+        // Calculate average rating per game
+        let mostReviewedGame = "None";
+        let highestRatedGame = "None";
 
-        if (count > 0 && average > highestAverage) {
-            highestAverage = average;
-            highestRatedGame = game.name;
-        }
-    });
+        let highestReviewCount = 0;
+        let highestAverage = 0;
 
-    const overallAverage = totalReviews
-        ? (totalRating / totalReviews).toFixed(1)
-        : "0.0";
+        games.forEach(game => {
+            const stats = ratingsByGame[String(game.id)];
 
-    document.getElementById("analytics-total-reviews")
-        .textContent = totalReviews;
+            if (!stats) return;
 
-    document.getElementById("analytics-average-rating")
-        .textContent = overallAverage + " ⭐";
+            stats.average = stats.total / stats.count;
 
-    document.getElementById("analytics-most-reviewed")
-        .textContent = mostReviewedGame;
+            if (stats.count > highestReviewCount) {
+                highestReviewCount = stats.count;
+                mostReviewedGame = game.title;
+            }
 
-    document.getElementById("analytics-highest-rated")
-        .textContent = highestRatedGame;
+            if (
+                stats.average > highestAverage ||
+                (
+                    stats.average === highestAverage &&
+                    stats.count > highestReviewCount
+                )
+            ) {
+                highestAverage = stats.average;
+                highestRatedGame = game.title;
+            }
+        });
+
+        const overallAverage = totalReviews
+            ? (totalRating / totalReviews).toFixed(1)
+            : "0.0";
+
+        // Update admin dashboard
+        document.getElementById("analytics-total-reviews")
+            .textContent = totalReviews;
+
+        document.getElementById("analytics-average-rating")
+            .textContent = overallAverage + " ⭐";
+
+        document.getElementById("analytics-most-reviewed")
+            .textContent = mostReviewedGame;
+
+        document.getElementById("analytics-highest-rated")
+            .textContent = highestRatedGame;
+
+    } catch (error) {
+        console.error("Analytics error:", error);
+        alert("Unable to calculate analytics. Check the browser console.");
+    }
 }
+
 // DISPLAY THE FIVE NEWEST REVIEWS
 function renderRecentReviews(allReviews) {
 
