@@ -201,15 +201,15 @@ if (game.image_url && game.image_url.trim() !== "") {
 
     img.onerror = function() {
         console.error("Game image failed to load:", game.image_url);
-        imageBox.replaceChildren();
-        imageBox.textContent = "🎮";
+        imageArea.replaceChildren();
+        imageArea.textContent = "🎮";
     };
 
-    imageBox.appendChild(img);
+    imageArea.appendChild(img);
 
 } else {
 
-    imageBox.textContent = "🎮";
+    imageArea.textContent = "🎮";
 
 }
     }
