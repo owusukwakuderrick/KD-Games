@@ -877,27 +877,37 @@ async function renderReviews() {
         return;
     }
 
-    const games = getGames();
+    const { data: games, error: gamesError } = await supabase
+    .from("games")
+    .select("id, title");
 
-    const allReviews = data.map(review => {
+if (gamesError) {
+    console.error("Error loading games for reviews:", gamesError);
+    noReviewsMessage.textContent =
+        "Could not load game names: " + gamesError.message;
+    noReviewsMessage.style.display = "block";
+    return;
+}
 
-        const game = games.find(g =>
-            String(g.id) === String(review.game_id)
-        );
+const allReviews = data.map(review => {
 
-        return {
-            id: review.id,
-            gameId: review.game_id,
-            gameName: game ? game.name : "Unknown Game",
-            review: {
-                name: review.reviewer_name,
-                rating: review.rating,
-                comment: review.comment,
-                date: new Date(review.created_at).toLocaleString(),
-                submittedAt: new Date(review.created_at).getTime()
-            }
-        };
-    });
+    const game = games.find(g =>
+        Number(g.id) === Number(review.game_id)
+    );
+
+    return {
+        id: review.id,
+        gameId: review.game_id,
+        gameName: game ? game.title : "Unknown Game",
+        review: {
+            name: review.reviewer_name,
+            rating: review.rating,
+            comment: review.comment,
+            date: new Date(review.created_at).toLocaleString(),
+            submittedAt: new Date(review.created_at).getTime()
+        }
+    };
+});
 
     renderRecentReviews(allReviews);
 
