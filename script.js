@@ -185,21 +185,33 @@ async function loadHomepageGames() {
         card.append(imageArea, info);
         homepageGames.appendChild(card);
 
-        if (game.image_url) {
-            const image = document.createElement("img");
+        const img = document.createElement("img");
 
-            image.src = game.image_url.replace(/%253A/g, "%3A");
-            image.alt = game.title || "Game image";
-            image.className = "dynamic-image";
+img.alt = game.title || "Game image";
+img.className = "dynamic-image";
+img.loading = "lazy";
 
-            image.onerror = () => {
-                imageArea.textContent = "🎮";
-            };
+img.style.width = "100%";
+img.style.height = "100%";
+img.style.objectFit = "cover";
 
-            imageArea.appendChild(image);
-        } else {
-            imageArea.textContent = "🎮";
-        }
+if (game.image_url && game.image_url.trim() !== "") {
+
+    img.src = game.image_url.trim();
+
+    img.onerror = function() {
+        console.error("Game image failed to load:", game.image_url);
+        imageBox.replaceChildren();
+        imageBox.textContent = "🎮";
+    };
+
+    imageBox.appendChild(img);
+
+} else {
+
+    imageBox.textContent = "🎮";
+
+}
     }
 }
 loadHomepageGames();
