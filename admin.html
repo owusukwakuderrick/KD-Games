@@ -535,6 +535,7 @@ async function getFile(id) {
     });
 }
 
+
 // UPLOAD LOCAL MEDIA TO SUPABASE STORAGE
 
 async function uploadLocalFile(fileId, folder) {
@@ -545,12 +546,17 @@ async function uploadLocalFile(fileId, folder) {
         throw new Error("Unable to find the selected media file.");
     }
 
+    // Create a safe filename
     const safeName = (fileRecord.name || "file")
         .replace(/[^a-zA-Z0-9._-]/g, "_");
 
-    const storagePath =
-        folder + "/" + String(fileId).replace(/[^a-zA-Z0-9._-]/g, "_") + "-" + safeName;
+    // Create a safe storage path
+    const safeFileId = String(fileId)
+        .replace(/[^a-zA-Z0-9._-]/g, "_");
 
+    const storagePath = `${folder}/${safeFileId}-${safeName}`;
+
+    // Upload file to Supabase Storage
     const { error } = await supabase.storage
         .from("game-media")
         .upload(storagePath, fileRecord.blob, {
@@ -566,6 +572,7 @@ async function uploadLocalFile(fileId, folder) {
         throw error;
     }
 
+    // Generate the public URL from the exact storage path
     const { data } = supabase.storage
         .from("game-media")
         .getPublicUrl(storagePath);
@@ -575,6 +582,7 @@ async function uploadLocalFile(fileId, folder) {
         path: storagePath
     };
 }
+
 
 
 // MIGRATE EXISTING GAMES TO SUPABASE
