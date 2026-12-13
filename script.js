@@ -17,39 +17,34 @@ document.querySelectorAll(".navbar a").forEach(link => {
     });
 });
 
-// GAME SEARCH
+// HOMEPAGE GAME SEARCH
 const searchInput = document.getElementById("game-search");
 const searchBtn = document.getElementById("search-btn");
-const gameCards = document.querySelectorAll(".game-card");
 
 function searchGames() {
-
     const searchValue = searchInput.value.toLowerCase().trim();
 
-    gameCards.forEach(card => {
+    // Get the latest homepage game cards
+    const gameCards = document.querySelectorAll("#homepage-games .game-card");
 
+    gameCards.forEach(card => {
         const gameName = card.textContent.toLowerCase();
 
-        if (gameName.includes(searchValue)) {
-            card.style.display = "block";
-        } else {
-            card.style.display = "none";
-        }
-
+        card.style.display = gameName.includes(searchValue) ? "" : "none";
     });
-
 }
 
 if (searchBtn && searchInput) {
     searchBtn.addEventListener("click", searchGames);
 
-    searchInput.addEventListener("keyup", event => {
+    searchInput.addEventListener("input", searchGames);
+
+    searchInput.addEventListener("keydown", event => {
         if (event.key === "Enter") {
             searchGames();
         }
     });
 }
-
 // CATEGORY INTERACTION
 const categories = document.querySelectorAll(".category-card");
 
