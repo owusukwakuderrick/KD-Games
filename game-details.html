@@ -740,34 +740,31 @@ if (downloadURL) {
     downloadButton.textContent =
         type === "paid" ? "Buy Game" : "Download Game";
 
-    downloadButton.addEventListener("click", function() {
+    downloadButton.addEventListener("click", async function() {
 
-        const storageKey = "kdGameDownloads";
+        const databaseGameId = Number(game.databaseId);
 
-        let downloads = {};
-
-        try {
-            downloads = JSON.parse(
-                localStorage.getItem(storageKey) || "{}"
-            );
-        } catch (error) {
-            downloads = {};
+        if (!Number.isInteger(databaseGameId) || databaseGameId <= 0) {
+            console.error("Invalid game database ID:", game.databaseId);
+            return;
         }
 
-        downloads[game.id] =
-            (Number(downloads[game.id]) || 0) + 1;
-
-        localStorage.setItem(
-            storageKey,
-            JSON.stringify(downloads)
+        const { error } = await supabase.rpc(
+            "increment_game_download",
+            { p_game_id: databaseGameId }
         );
+
+        if (error) {
+            console.error("Download tracking failed:", error);
+        } else {
+            console.log("Download recorded successfully.");
+        }
 
     });
 
 } else {
     downloadButton.style.display = "none";
 }
-
     // ADDITIONAL SCREENSHOTS
     const screenshotsContainer =
         document.getElementById("screenshots-container");

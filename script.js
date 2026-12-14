@@ -369,119 +369,144 @@ async function loadMostDownloadedGames() {
 
     if (!container) return;
 
-    const games = JSON.parse(
-        localStorage.getItem("kdGamesLibrary") || "[]"
-    );
-
-    const downloads = JSON.parse(
-        localStorage.getItem("kdGameDownloads") || "{}"
-    );
-
-    const popularGames = games
-        .map(game => ({
-            game: game,
-            count: Number(downloads[game.id]) || 0
-        }))
-        .filter(item => item.count > 0)
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 6);
-
     container.replaceChildren();
+    container.textContent = "Loading most downloaded games...";
 
-    if (popularGames.length === 0) {
-        container.textContent = "No downloads recorded yet.";
-        return;
-    }
+    try {
 
-    for (const item of popularGames) {
+        // GET DOWNLOAD RECORDS FROM SUPABASE
+        const { data: downloadRecords, error: downloadError } =
+            await supabase
+                .from("game_downloads")
+                .select("game_id");
 
-        const game = item.game;
+        if (downloadError) throw downloadError;
 
-        const card = document.createElement("div");
-        card.className = "game-card";
+        if (!downloadRecords || downloadRecords.length === 0) {
+            container.textContent = "No downloads recorded yet.";
+            return;
+        }
 
-        const link = document.createElement("a");
-        link.href = "game-details.html?id=" +
-            encodeURIComponent(game.id);
+        // COUNT DOWNLOADS FOR EACH GAME
+        const downloadCounts = {};
 
-        const imageBox = document.createElement("div");
-        imageBox.className = "game-image";
+        downloadRecords.forEach(record => {
 
-        const img = document.createElement("img");
-        img.alt = game.name;
-        img.loading = "lazy";
+            const id = record.game_id;
 
-        imageBox.appendChild(img);
+            downloadCounts[id] =
+                (downloadCounts[id] || 0) + 1;
 
-        const name = document.createElement("h3");
-        name.textContent = game.name;
+        });
 
-        const count = document.createElement("p");
-        count.textContent =
-            "🔥 " + item.count + " download clicks";
+        // SORT GAMES BY DOWNLOAD COUNT
+        const popularIds = Object.entries(downloadCounts)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 6);
 
-        link.append(imageBox, name, count);
-        card.appendChild(link);
-        container.appendChild(card);
+        const gameIds = popularIds.map(item => Number(item[0]));
 
-        if (game.imageFileId) {
+        // GET GAME INFORMATION FROM SUPABASE
+        const { data: games, error: gamesError } = await supabase
+            .from("games")
+            .select("*")
+            .in("id", gameIds);
 
-            try {
-                const record = await new Promise((resolve, reject) => {
+        if (gamesError) throw gamesError;
 
-                    const request = indexedDB.open("kdGamesFiles", 1);
+        if (!games || games.length === 0) {
+            container.textContent = "No games available.";
+            return;
+        }
 
-                    request.onsuccess = function() {
-                        const db = request.result;
+        // MATCH GAMES WITH THEIR DOWNLOAD COUNTS
+        const popularGames = popularIds
+            .map(([id, count]) => {
 
-                        if (!db.objectStoreNames.contains("files")) {
-                            db.close();
-                            resolve(null);
-                            return;
-                        }
+                const game = games.find(
+                    item => Number(item.id) === Number(id)
+                );
 
-                        const transaction = db.transaction(
-                            "files", "readonly"
-                        );
+                return game ? { game, count } : null;
 
-                        const getRequest = transaction
-                            .objectStore("files")
-                            .get(game.imageFileId);
+            })
+            .filter(Boolean);
 
-                        getRequest.onsuccess = function() {
-                            resolve(getRequest.result || null);
-                            db.close();
-                        };
+        container.replaceChildren();
 
-                        getRequest.onerror = function() {
-                            reject(getRequest.error);
-                            db.close();
-                        };
-                    };
+        // DISPLAY THE SIX MOST DOWNLOADED GAMES
+        popularGames.forEach(item => {
 
-                    request.onerror = function() {
-                        reject(request.error);
-                    };
-                });
+            const game = item.game;
 
-                if (record && record.blob) {
-                    img.src = URL.createObjectURL(record.blob);
-                } else {
-                    img.src = game.image || "";
-                }
+            const card = document.createElement("div");
+            card.className = "game-card";
 
-            } catch (error) {
-                img.src = game.image || "";
+            const link = document.createElement("a");
+            link.href = "game-details.html?id=" +
+                encodeURIComponent(game.legacy_id || game.id);
+
+            const imageBox = document.createElement("div");
+            imageBox.className = "game-image";
+
+            const img = document.createElement("img");
+            img.alt = game.title || "Game image";
+            img.loading = "lazy";
+
+            img.style.width = "100%";
+            img.style.height = "100%";
+            img.style.objectFit = "cover";
+
+            if (game.image_url) {
+
+                img.src = game.image_url.replace(
+                    /%253A/gi, "%3A"
+                );
+
+                img.onerror = function() {
+                    imageBox.replaceChildren();
+                    imageBox.textContent = "🎮";
+                };
+
+                imageBox.appendChild(img);
+
+            } else {
+
+                imageBox.textContent = "🎮";
+
             }
 
-        } else {
-            img.src = game.image || "";
+            const name = document.createElement("h3");
+            name.textContent = game.title || "Untitled Game";
+
+            const count = document.createElement("p");
+            count.textContent =
+                "🔥 " + item.count + " download clicks";
+
+            link.append(imageBox, name, count);
+            card.appendChild(link);
+            container.appendChild(card);
+
+        });
+
+        if (popularGames.length === 0) {
+            container.textContent = "No downloads recorded yet.";
         }
+
+    } catch (error) {
+
+        console.error(
+            "Unable to load most downloaded games:",
+            error
+        );
+
+        container.textContent =
+            "Unable to load most downloaded games. Please try again.";
+
     }
 }
 
 loadMostDownloadedGames();
-
 // ==================================
 // DYNAMIC HOMEPAGE CATEGORIES
 // ==================================
