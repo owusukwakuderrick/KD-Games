@@ -910,3 +910,70 @@ body {
 #admin-logout:active {
     transform: scale(0.97);
 }
+/* ==============================
+   KD GAMES - MONETIZATION FOOTER
+============================== */
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin: 25px 0;
+}
+
+.footer-links a {
+    color: #c084fc;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.footer-links a:hover {
+    color: #ffffff;
+}
+
+.footer-promotion {
+    max-width: 600px;
+    margin: 35px auto;
+    padding: 25px;
+    background: #151522;
+    border: 1px solid #49376d;
+    border-radius: 12px;
+}
+
+.footer-promotion h3 {
+    color: #c084fc;
+    margin-bottom: 12px;
+}
+
+.footer-promotion p {
+    color: #bbb;
+    margin-bottom: 20px;
+}
+
+.promotion-btn {
+    display: inline-block;
+    padding: 12px 24px;
+    background: #9333ea;
+    color: white;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.promotion-btn:hover {
+    background: #7e22ce;
+}
+
+.copyright {
+    margin-top: 25px;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .footer-links {
+        flex-direction: column;
+        gap: 15px;
+    }
+}
